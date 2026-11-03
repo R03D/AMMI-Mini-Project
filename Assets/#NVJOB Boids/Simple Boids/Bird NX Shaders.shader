@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2016 Unity Technologies. MIT license - license_unity.txt
+// Copyright (c) 2016 Unity Technologies. MIT license - license_unity.txt
 // #NVJOB Simple Boids. MIT license - license_nvjob.txt
 // #NVJOB NX Shaders. MIT license - license_nvjob.txt
 // #NVJOB Nicholas Veselov - https://nvjob.github.io
@@ -71,114 +71,191 @@ _FillWithRed("Butterfly", Float) = 0
 
 
 
-SubShader{
-//----------------------------------------------
+// URP compatibility adaptation (lightweight/mobile oriented).
+// Original licensing and material-property names have been retained.
+SubShader
+{
+    Tags { "RenderType"="Opaque" "Queue"="Geometry" "RenderPipeline"="UniversalPipeline" }
+    Cull Off
+    ZWrite On
 
-Tags{ "RenderType" = "Opaque" }
-Cull Off
-LOD 200
-CGPROGRAM
-#pragma surface surf BlinnPhong vertex:vert exclude_path:prepass nolppv noforwardadd interpolateview novertexlights
-//#pragma surface surf BlinnPhong vertex:vert exclude_path:prepass nolppv noforwardadd interpolateview novertexlights addshadow fullforwardshadows // for Shadow
-#pragma shader_feature BUTTERFLY
-#pragma multi_compile_instancing
+    HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
-//----------------------------------------------
+        TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
+        TEXTURE2D(_SpecMap); SAMPLER(sampler_SpecMap);
+        TEXTURE2D(_OcclusionMap); SAMPLER(sampler_OcclusionMap);
 
-sampler2D _MainTex, _BumpMap, _BumpMapD, _SpecMap, _OcclusionMap, _EmissionTex;
-fixed4 _Color, _ReflectColor;
-half _Shininess, _BiasNormal, _IntensityNm, _OcclusionMapUv, _IntensityOc, _IntensityRef, _Saturation, _Contrast, _Brightness, _BumpMapDUV, _IntensityNmD, _SaturationRef, _ContrastRef, _SpecMapInts, _SpecMapUV;
-samplerCUBE _Cube;
-half _FlappingSpeed, _FlappYPower, _FlappYOffset, _FlappXPower, _FlappXOffset, _FlappXCenter, _FlappZPower, _WaveY, _WaveYSpeed;
+        // The original material property names are kept so the existing .mat assets work.
+        CBUFFER_START(UnityPerMaterial)
+            float4 _MainTex_ST;
+            float4 _Color;
+            float4 _SpecColor;
+            float4 _ReflectColor;
+            float _Saturation;
+            float _Brightness;
+            float _Contrast;
+            float _SpecMapUV;
+            float _Shininess;
+            float _SpecMapInts;
+            float _OcclusionMapUv;
+            float _IntensityOc;
+            float _IntensityNm;
+            float _BumpMapDUV;
+            float _IntensityNmD;
+            float _IntensityRef;
+            float _SaturationRef;
+            float _ContrastRef;
+            float _BiasNormal;
 
-//----------------------------------------------
+            float _FlappingSpeed;
+            float _FlappYPower;
+            float _FlappYOffset;
+            float _FlappXPower;
+            float _FlappXOffset;
+            float _FlappXCenter;
+            float _FlappZPower;
+            float _WaveY;
+            float _WaveYSpeed;
+            float _FillWithRed;
+        CBUFFER_END
 
-struct Input {
-float2 uv_MainTex;
-float2 uv_BumpMap;
-float3 worldRefl;
-INTERNAL_DATA
-};
+        float3 AnimateBoid(float3 p)
+        {
 
-//----------------------------------------------
+            float3 anchorWS = TransformObjectToWorld(float3(1, 1, 1));
+            float yf = p.y + _FlappYOffset;
+            float xf = abs(p.x) + _FlappXOffset;
+            float tmul;
+            #if defined(BUTTERFLY)
+                xf = xf * 0.5;
+                tmul = 0.2;
+            #else
+                xf = xf * xf * xf;
+                tmul = 0.5;
+            #endif
+            float flap = sin(p.y / 5.0) * yf * xf *
+                cos((_Time.y + sin(anchorWS.y * tmul)) * _FlappingSpeed);
+            p.y += flap * _FlappYPower;
+            if (p.x > _FlappXCenter || p.x < -_FlappXCenter)
+                p.x -= flap * _FlappXPower * p.x;
+            p.z += flap * _FlappZPower;
+            if (_WaveY > 0.0)
+                p.y += sin((_Time.y + cos((anchorWS.x + anchorWS.z) *
+                    _WaveY * 0.1) * 3.0) * _WaveYSpeed) * _WaveY;
+            return p;
+        }
 
-struct appdata {
-float4 vertex : POSITION;
-float3 normal : NORMAL;
-float4 texcoord : TEXCOORD0;
-float4 texcoord1 : TEXCOORD1;
-float4 texcoord2 : TEXCOORD2;
-float4 color : COLOR;
-float4 tangent : TANGENT;
-UNITY_VERTEX_INPUT_INSTANCE_ID
-};
+        struct Attributes
+        {
+            float4 positionOS : POSITION;
+            float3 normalOS : NORMAL;
+            float2 uv : TEXCOORD0;
+            UNITY_VERTEX_INPUT_INSTANCE_ID
+        };
 
-//----------------------------------------------
+        struct Varyings
+        {
+            float4 positionCS : SV_POSITION;
+            float2 uv : TEXCOORD0;
+            half3 normalWS : TEXCOORD1;
+            float3 positionWS : TEXCOORD2;
+            float4 shadowCoord : TEXCOORD3;
+        };
 
-void vert(inout appdata v) {
-UNITY_SETUP_INSTANCE_ID(v);
-float3 wp = mul(unity_ObjectToWorld, half4(1, 1, 1, 1)).xyz;
-half yf = v.vertex.y + _FlappYOffset;
-half xf = abs(v.vertex.x) + _FlappXOffset;
-float timeY = _Time.y;
-half tmul;
-#ifdef BUTTERFLY
-xf = xf * 0.5;
-tmul = 0.2;
-#else
-xf = xf * xf * xf;
-tmul = 0.5;
-#endif
-float flap = sin(v.vertex.y / 5) * yf * xf * cos((timeY + sin(wp.y * tmul)) * _FlappingSpeed);
-v.vertex.y += flap * _FlappYPower;
-if (v.vertex.x > _FlappXCenter) v.vertex.x -= flap * _FlappXPower * v.vertex.x;
-else if (v.vertex.x < -_FlappXCenter) v.vertex.x -= flap * _FlappXPower * v.vertex.x;
-v.vertex.z += flap * _FlappZPower;
-if (_WaveY > 0) v.vertex.y += sin((timeY + (cos((wp.x + wp.z) * _WaveY * 0.1) * 3)) * _WaveYSpeed) * _WaveY;
+        Varyings ForwardVertex(Attributes input)
+        {
+            UNITY_SETUP_INSTANCE_ID(input);
+            Varyings output;
+            VertexPositionInputs position = GetVertexPositionInputs(AnimateBoid(input.positionOS.xyz));
+            output.positionCS = position.positionCS;
+            output.positionWS = position.positionWS;
+            output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+            output.uv = input.uv * _MainTex_ST.xy + _MainTex_ST.zw;
+            output.shadowCoord = GetShadowCoord(position);
+            return output;
+        }
+
+        half4 ForwardFragment(Varyings input) : SV_Target
+        {
+            half4 sampleColor = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv) * _Color;
+            half luminance = dot(sampleColor.rgb, half3(0.2126, 0.7152, 0.0722));
+            half3 albedo = lerp(luminance.xxx, sampleColor.rgb, _Saturation);
+            albedo = (albedo * _Brightness - 0.5) * _Contrast + 0.5;
+            half occlusion = SAMPLE_TEXTURE2D(_OcclusionMap, sampler_OcclusionMap,
+                input.uv * _OcclusionMapUv).r;
+            occlusion = saturate((occlusion - 0.5) * _IntensityOc + 0.5);
+            albedo *= occlusion;
+
+            half3 n = normalize(input.normalWS);
+            Light mainLight = GetMainLight(input.shadowCoord);
+            half ndotl = saturate(dot(n, mainLight.direction));
+            half3 lighting = SampleSH(n) + mainLight.color * ndotl *
+                mainLight.distanceAttenuation * mainLight.shadowAttenuation;
+            half3 finalColor = albedo * lighting;
+
+            // Low-cost specular approximation. Original detailed normal/cubemap
+            // reflection effects are not reproduced by this mobile-oriented port.
+            half3 viewDir = SafeNormalize(GetWorldSpaceViewDir(input.positionWS));
+            half3 halfDir = SafeNormalize(mainLight.direction + viewDir);
+            half shininess = saturate(_Shininess / 2.0);
+            half specPower = lerp(8.0, 96.0, shininess);
+            half specMask = SAMPLE_TEXTURE2D(_SpecMap, sampler_SpecMap,
+                input.uv * _SpecMapUV).g;
+            specMask = saturate((specMask - 0.5) * _SpecMapInts + 0.5);
+            half spec = pow(saturate(dot(n, halfDir)), specPower) * specMask;
+            finalColor += spec * _SpecColor.rgb * mainLight.color *
+                mainLight.shadowAttenuation;
+            return half4(finalColor, sampleColor.a);
+        }
+
+        struct DepthVaryings
+        {
+            float4 positionCS : SV_POSITION;
+        };
+
+        DepthVaryings DepthVertex(Attributes input)
+        {
+            UNITY_SETUP_INSTANCE_ID(input);
+            DepthVaryings output;
+            output.positionCS = TransformObjectToHClip(AnimateBoid(input.positionOS.xyz));
+            return output;
+        }
+
+        half4 DepthFragment(DepthVaryings input) : SV_Target
+        {
+            return half4(0, 0, 0, 0);
+        }
+    ENDHLSL
+
+    Pass
+    {
+        Name "BoidForward"
+        Tags { "LightMode"="UniversalForwardOnly" }
+        HLSLPROGRAM
+        #pragma target 3.0
+        #pragma vertex ForwardVertex
+        #pragma fragment ForwardFragment
+        #pragma multi_compile_instancing
+        #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+        #pragma shader_feature_local _ BUTTERFLY
+        ENDHLSL
+    }
+
+    Pass
+    {
+        Name "BoidDepthOnly"
+        Tags { "LightMode"="DepthOnly" }
+        ZWrite On
+        ColorMask 0
+        HLSLPROGRAM
+        #pragma target 3.0
+        #pragma vertex DepthVertex
+        #pragma fragment DepthFragment
+        #pragma multi_compile_instancing
+        #pragma shader_feature_local _ BUTTERFLY
+        ENDHLSL
+    }
 }
-
-//----------------------------------------------
-
-void surf(Input IN, inout SurfaceOutput o) {
-half oc = tex2D(_OcclusionMap, IN.uv_MainTex * _OcclusionMapUv).r;
-oc = ((oc - 0.5) * _IntensityOc + 0.5);
-fixed4 tex = tex2D(_MainTex, IN.uv_MainTex) * _Color;
-float Lum = dot(tex, float3(0.2126, 0.7152, 0.0722));
-half3 color = lerp(Lum.xxx, tex, _Saturation);
-color = color * _Brightness;
-o.Albedo = ((color - 0.5) * _Contrast + 0.5) * oc;
-o.Alpha = tex.a * _Color.a;
-o.Gloss = _SpecColor.a;
-fixed4 specTex = tex2D(_SpecMap, IN.uv_MainTex * _SpecMapUV);
-specTex = (specTex - 0.5) * _SpecMapInts + 0.5;
-o.Specular = _Shininess * specTex.g;
-fixed3 normal = UnpackNormal(tex2D(_BumpMap, IN.uv_BumpMap));
-normal.x *= _IntensityNm;
-normal.y *= _IntensityNm;
-fixed3 normald = UnpackNormal(tex2D(_BumpMapD, IN.uv_BumpMap * _BumpMapDUV));
-normald.x *= _IntensityNmD;
-normald.y *= _IntensityNmD;
-o.Normal = normalize(normal + normald);
-o.Normal *= _BiasNormal;
-fixed4 reflcol = texCUBE(_Cube, WorldReflectionVector(IN, o.Normal));
-reflcol *= _IntensityRef;
-float LumRef = dot(reflcol, float3(0.2126, 0.7152, 0.0722));
-half3 reflcolL = lerp(LumRef.xxx, reflcol, _SaturationRef);
-reflcolL = ((reflcolL - 0.5) * _ContrastRef + 0.5);
-o.Emission = tex2D(_EmissionTex, IN.uv_MainTex) * reflcolL * _ReflectColor.rgb;
-}
-
-//----------------------------------------------
-
-ENDCG
-
-
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-}
-
-
-FallBack "Legacy Shaders/VertexLit"
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+FallBack Off
 }
