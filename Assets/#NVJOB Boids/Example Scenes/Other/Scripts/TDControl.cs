@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+using UnityEngine;
+using UnityEngine.InputSystem;
 
 [AddComponentMenu("#NVJOB/Tools/TDControl")]
 
@@ -45,7 +46,7 @@ public class TDControl : MonoBehaviour
         tr = transform;
         rotationStart = tr.eulerAngles;
         positionStart = tr.position;
-        cameraStart = camTransform.localPosition;
+        cameraStart = camTransform != null ? camTransform.localPosition : Vector3.zero;
 
         //--------------
     }
@@ -71,51 +72,41 @@ public class TDControl : MonoBehaviour
 
     void Rotation()
     {
-        //--------------
-
-        if (Mathf.Abs(Input.GetAxis("Mouse X")) + Mathf.Abs(Input.GetAxis("Mouse Y")) > 0)
+        Vector2 mouseDelta = Mouse.current == null ? Vector2.zero : Mouse.current.delta.ReadValue();
+        if (mouseDelta.sqrMagnitude > 0)
         {
-            mouseX += rotationSpeed * 0.01f * Input.GetAxis("Mouse X") * 0.3f;
-            mouseY -= rotationSpeed * 0.01f * Input.GetAxis("Mouse Y") * 0.3f;
+            // Mouse.delta uses pixels per frame rather than legacy GetAxis increments.
+            mouseX += rotationSpeed * 0.003f * mouseDelta.x;
+            mouseY -= rotationSpeed * 0.003f * mouseDelta.y;
         }
         mouseY = Mathf.Clamp(mouseY, mouseVerticaleClamp.x, mouseVerticaleClamp.y);
-        tr.rotation = Quaternion.Slerp(tr.rotation, Quaternion.Euler(mouseY, mouseX + rotationStart.y, 0), smoothMouse * Time.deltaTime);
-        
-        //--------------
+        tr.rotation = Quaternion.Slerp(tr.rotation,
+            Quaternion.Euler(mouseY, mouseX + rotationStart.y, 0), smoothMouse * Time.deltaTime);
     }
-
-
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
 
     void Lift()
     {
-        //--------------
-
-        upCh += Input.GetAxis("Vertical") * 0.2f;
+        float vertical = 0;
+        if (Keyboard.current != null)
+        {
+            if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed) vertical += 1;
+            if (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed) vertical -= 1;
+        }
+        upCh += vertical * 0.2f;
         upCh = Mathf.Clamp(upCh, liftClamp.x, liftClamp.y);
         upChCur = Mathf.SmoothDamp(upChCur, upCh, ref upChVel, smoothLift);
         tr.position = tr.TransformDirection(new Vector3(0, positionStart.y + upChCur, 0));
-
-        //--------------
     }
-
-
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
 
     void CameraTransform()
     {
-        //--------------
-
-        camCh += Input.mouseScrollDelta.y * 0.5f;
+        if (camTransform == null) return;
+        float scrollY = Mouse.current == null ? 0 : Mouse.current.scroll.ReadValue().y / 120f;
+        camCh += scrollY * 0.5f;
         camCh = Mathf.Clamp(camCh, camClamp.x, camClamp.y);
         camChCur = Mathf.SmoothDamp(camChCur, camCh, ref camhVel, smoothCam);
         camTransform.localPosition = new Vector3(cameraStart.x, cameraStart.y, cameraStart.z + camChCur);
-
-        //--------------
     }
-
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 }

@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2016 Unity Technologies. MIT license - license_unity.txt
+// Copyright (c) 2016 Unity Technologies. MIT license - license_unity.txt
 // #NVJOB Dynamic Sky Lite (Standard render). MIT license - license_nvjob.txt
 // #NVJOB Dynamic Sky Lite (Standard render) V2.3 - https://nvjob.github.io/unity/nvjob-dynamic-sky-lite
 // #NVJOB Nicholas Veselov (independent developer) - https://nvjob.github.io
@@ -66,7 +66,8 @@ public class DynamicSkyLite : MonoBehaviour
 
         //--------------
 
-        tr.position = new Vector3(player.position.x, tr.position.y, player.position.z);
+        if (player != null)
+            tr.position = new Vector3(player.position.x, tr.position.y, player.position.z);
 
         //--------------
     }

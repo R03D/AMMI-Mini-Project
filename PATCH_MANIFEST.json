@@ -1,0 +1,161 @@
+{
+  "source": "Unity_Project_Review.zip, uploaded 2026-11-03",
+  "unity": "6000.3.24f1",
+  "urp": "17.3.0",
+  "shader_count": 14,
+  "material_count": 12,
+  "files": [
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/NVJOB Assets/SC Shaders (Legacy)/SC Shader (Normalmap, Reflection, Cull Off).shader",
+      "change": "URP shader: default"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/NVJOB Assets/SC Shaders (Legacy)/SC Shader (Normalmap, Occlusion, Reflection, Cull Off).shader",
+      "change": "URP shader: occlusion"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/NVJOB Assets/SC Shaders (Legacy)/SC Shader (Cutout. Normalmap, Reflection, Cull Off).shader",
+      "change": "URP shader: cutout"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/NVJOB Assets/SC Shaders (Legacy)/SC Shader (Transparent. Normalmap, Reflection, Cull Off).shader",
+      "change": "URP shader: transparent"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/NVJOB Assets/SC Shaders (Legacy)/SC Shader for water.shader",
+      "change": "URP shader: scrolling_water"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/NVJOB Assets/Water Shader SAF/Water Shader Type 2.shader",
+      "change": "URP animated transparent water"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/NVJOB Assets/Dynamic Sky Lite/Dynamic Sky Lite Standard Horizon.shader",
+      "change": "URP dynamic sky"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/NVJOB Assets/Dynamic Sky Lite/Dynamic Sky Lite Standard Clouds Type 2.shader",
+      "change": "URP dynamic sky"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Simple Boids/Bird NX Shaders.shader",
+      "change": "URP vertex animated boids"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Simple Boids/Fish NX Shaders.shader",
+      "change": "URP vertex animated boids"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/NVJOB Assets/SkyBox Two Colors/SkyBox Two Colors.shader",
+      "change": "URP skybox"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/NVJOB Assets/Jelly Sprite/Jelly Sprite.shader",
+      "change": "URP underwater caustics sprite"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/NVJOB Assets/Alpha Flashing/Alpha Flashing Sprite.shader",
+      "change": "URP animated underwater rays"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/Other/Particles/Smog_URP.shader",
+      "change": "new URP particle shader"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/Other/Particles/Smog_URP.shader.meta",
+      "change": "new shader GUID"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/NVJOB Assets/Water Shader SAF/Materials/Water 1.mat",
+      "change": "material reference/queue fix"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/Other/Particles/Smog.mat",
+      "change": "material reference/queue fix"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/Other/Shark/Materials/Shark.mat",
+      "change": "material reference/queue fix"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/Other/Sand/Materials/Sand 0.mat",
+      "change": "material reference/queue fix"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/Other/Sand/Materials/Sand 1.mat",
+      "change": "material reference/queue fix"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Simple Boids/Materials/Fish 2/Fish 2a.mat",
+      "change": "material reference/queue fix"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Simple Boids/Materials/Fish 2/Fish 2.mat",
+      "change": "material reference/queue fix"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Simple Boids/Materials/Bird/Bird B.mat",
+      "change": "material reference/queue fix"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Simple Boids/Materials/Bird/Bird W.mat",
+      "change": "material reference/queue fix"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Simple Boids/Materials/Fish 0/Fish 0.mat",
+      "change": "material reference/queue fix"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Simple Boids/Materials/Fish 1/Fish 1.mat",
+      "change": "material reference/queue fix"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Simple Boids/Materials/Butterfly/Butterfly.mat",
+      "change": "material reference/queue fix"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/NVJOB Assets/FPS Counter/FPSCounter.cs",
+      "change": "new Input System F1 toggle"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/Other/Scripts/SlowMo.cs",
+      "change": "new Input System mouse; fix audio loop"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/Other/Scripts/TDControl.cs",
+      "change": "new Input System demo camera"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/NVJOB Assets/Water Shader SAF/Water.cs",
+      "change": "fix null MainCamera in water setup"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/NVJOB Assets/Dynamic Sky Lite/DynamicSkyLite.cs",
+      "change": "fix unassigned sky player"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/Standard Assets/Effects/ImageEffects/Scripts/Bloom.cs",
+      "change": "remove obsolete Unity 6 no-op warnings"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/Standard Assets/Effects/ImageEffects/Scripts/DepthOfField.cs",
+      "change": "remove obsolete Unity 6 no-op warnings"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/Standard Assets/Effects/ImageEffects/Scripts/MotionBlur.cs",
+      "change": "remove obsolete Unity 6 no-op warnings"
+    },
+    {
+      "path": "Assets/#NVJOB Boids/Example Scenes/Standard Assets/Effects/ImageEffects/Scripts/Tonemapping.cs",
+      "change": "remove obsolete Unity 6 no-op warnings"
+    },
+    {
+      "path": "Assets/Editor/NVJOBFullURPMigration.cs",
+      "change": "optional Unity Editor scene migration"
+    },
+    {
+      "path": "README_FIRST.md",
+      "change": "installation and limitations"
+    }
+  ]
+}

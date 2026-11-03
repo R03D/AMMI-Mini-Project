@@ -5,6 +5,7 @@
 
 
 using UnityEngine;
+using UnityEngine.InputSystem;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -94,7 +95,7 @@ public class FPSCounter : MonoBehaviour
 
         //-------------- 
 
-        if (Input.GetKeyDown(KeyCode.F1)) // Hide Counter
+        if (Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame) // Hide Counter
         {
             counter.SetActive(!counter.activeSelf);
             graph.SetActive(!graph.activeSelf);

@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+using UnityEngine;
+using UnityEngine.InputSystem;
 
 [AddComponentMenu("#NVJOB/Tools/Slow Motion")]
 
@@ -35,17 +36,19 @@ public class SlowMo : MonoBehaviour
     {
         //--------------
 
-        if (Input.GetMouseButtonDown(0))
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
         {
             if (Time.timeScale != 0.33f)
             {
                 Time.timeScale = 0.33f;
-                for (int i = 0; i < audios.Length; i++) audios[0].pitch = 0.5f;
+                for (int i = 0; i < audios.Length; i++)
+                    if (audios[i] != null) audios[i].pitch = 0.5f;
             }
             else if (Time.timeScale != 1.0f)
             {
                 Time.timeScale = 1.0f;
-                for (int i = 0; i < audios.Length; i++) audios[0].pitch = 1.0f;
+                for (int i = 0; i < audios.Length; i++)
+                    if (audios[i] != null) audios[i].pitch = 1.0f;
             }
         }
 

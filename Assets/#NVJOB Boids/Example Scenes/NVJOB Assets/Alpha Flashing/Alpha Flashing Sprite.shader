@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2016 Unity Technologies. MIT license - license_unity.txt
+// Copyright (c) 2016 Unity Technologies. MIT license - license_unity.txt
 // #NVJOB Alpha Flashing Text. MIT license - license_nvjob.txt
 // Copyright (c) 2016 #NVJOB Nicholas Veselov - https://nvjob.github.io
 // #NVJOB Alpha Flashing Text 2.1 - https://nvjob.github.io/unity/alpha-flashing-text
@@ -40,119 +40,68 @@ _Contrast("Contrast", Range(0, 5)) = 1
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-
-SubShader{
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-Tags{ "Queue" = "Transparent" "IgnoreProjector" = "True" "RenderType" = "Transparent" "PreviewType" = "Plane" "CanUseSpriteAtlas" = "True" }
-
-Cull Off
-Lighting Off
-ZWrite Off
-Blend One OneMinusSrcAlpha
-
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-Pass{
-//----------------------------------------------
-
-CGPROGRAM
-#pragma vertex vert
-#pragma fragment frag
-#pragma multi_compile _ PIXELSNAP_ON
-#pragma shader_feature UNSCALED_TIME_ON
-#pragma shader_feature TINT_ONE_ON
-#include "UnityCG.cginc"
-
-//----------------------------------------------
-
-sampler2D _MainTex, _AlphaTex;
-float _AlphaSplitEnabled;
-fixed4 _Color, _Color1;
-fixed _Saturation, _Contrast, _Brightness;
-half _Speed, _SpeedCC;
-half4 _VectorValue;
-float timeCh, _NV_AF_Time;
-
-//----------------------------------------------
-
-struct appdata_t {
-float4 vertex : POSITION;
-float4 color : COLOR;
-float2 texcoord : TEXCOORD0;
-};
-
-//----------------------------------------------
-
-struct v2f {
-float4 vertex : SV_POSITION;
-fixed4 color : COLOR;
-float2 texcoord : TEXCOORD0;
-};
-
-//----------------------------------------------
-
-v2f vert(appdata_t IN) {
-v2f OUT;
-OUT.vertex = UnityObjectToClipPos(IN.vertex);
-OUT.texcoord = IN.texcoord;
-#ifdef UNSCALED_TIME_ON
-timeCh = _NV_AF_Time;
-#else
-timeCh = _Time.y;
-#endif
-#ifdef TINT_ONE_ON
-half4 ccs = _Color + (_Color1 * sin(timeCh * _SpeedCC) * 0.5);
-OUT.color = IN.color * ccs;
-#else
-OUT.color = IN.color * _Color;
-#endif
-#ifdef PIXELSNAP_ON
-OUT.vertex = UnityPixelSnap(OUT.vertex);
-#endif
-return OUT;
-}
-
-//----------------------------------------------
-
-fixed4 SampleSpriteTexture(float2 uv) {
-fixed4 color = tex2D(_MainTex, uv);
-#if UNITY_TEXTURE_ALPHASPLIT_ALLOWED
-if (_AlphaSplitEnabled)
-color.a = tex2D(_AlphaTex, uv).r;
-#endif
-return color;
-}
-
-//----------------------------------------------
-
-fixed4 frag(v2f IN) : SV_Target{
-fixed4 tex = SampleSpriteTexture(IN.texcoord) * IN.color;
-fixed Lum = dot(tex, float3(0.2126, 0.7152, 0.0722));
-fixed3 color = lerp(Lum.xxx, tex, _Saturation);
-color = color * _Brightness;
-color = (color - 0.5) * _Contrast + 0.5;
-half2 wpNorm = IN.texcoord;
-half vectorSum = (sin(wpNorm.x) * _VectorValue.x) + (sin(wpNorm.y) * _VectorValue.y);
-#ifdef UNSCALED_TIME_ON
-timeCh = _NV_AF_Time;
-#else
-timeCh = _Time.y;
-#endif
-half sinTime = sin(vectorSum + (timeCh * _Speed)) * _VectorValue.w;
-fixed cola = tex.a * (abs(sinTime) + _VectorValue.z);
-color.rgb *= cola;
-return float4(color, cola);
-}
-
-//----------------------------------------------
-
-ENDCG
-}
-
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    SubShader
+    {
+        Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" "RenderType"="Transparent" "CanUseSpriteAtlas"="True" }
+        Cull Off
+        ZWrite Off
+        Blend One OneMinusSrcAlpha
+        Pass
+        {
+            Name "AlphaFlashingSpriteURP"
+            Tags { "LightMode"="SRPDefaultUnlit" }
+            HLSLPROGRAM
+            #pragma target 3.0
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma shader_feature_local _ TINT_ONE_ON
+            #pragma shader_feature_local _ UNSCALED_TIME_ON
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
+            TEXTURE2D(_AlphaTex); SAMPLER(sampler_AlphaTex);
+            float _AlphaSplitEnabled, _NV_AF_Time;
+            CBUFFER_START(UnityPerMaterial)
+                half4 _Color, _Color1;
+                float _Speed, _SpeedCC;
+                float4 _VectorValue;
+                float _Saturation, _Brightness, _Contrast;
+                float _TintOneOn, _UnscaledTime, PixelSnap;
+            CBUFFER_END
+            float AnimTime()
+            {
+                #if defined(UNSCALED_TIME_ON)
+                    return _NV_AF_Time;
+                #else
+                    return _Time.y;
+                #endif
+            }
+            struct Attributes { float4 positionOS : POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; };
+            Varyings vert(Attributes IN)
+            {
+                Varyings OUT;
+                OUT.positionCS = TransformObjectToHClip(IN.positionOS.xyz);
+                OUT.uv = IN.uv;
+                #if defined(TINT_ONE_ON)
+                    OUT.color = IN.color * (_Color + (_Color1 * sin(AnimTime() * _SpeedCC) * 0.5));
+                #else
+                    OUT.color = IN.color * _Color;
+                #endif
+                return OUT;
+            }
+            half4 frag(Varyings IN) : SV_Target
+            {
+                half4 tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, IN.uv) * IN.color;
+                if (_AlphaSplitEnabled > 0.5) tex.a *= SAMPLE_TEXTURE2D(_AlphaTex, sampler_AlphaTex, IN.uv).r;
+                half lum = dot(tex.rgb, half3(0.2126, 0.7152, 0.0722));
+                half3 rgb = (lerp(lum.xxx, tex.rgb, _Saturation) * _Brightness - 0.5h) * _Contrast + 0.5h;
+                half vecOffset = sin(IN.uv.x) * _VectorValue.x + sin(IN.uv.y) * _VectorValue.y;
+                half amount = abs(sin(vecOffset + AnimTime() * _Speed) * _VectorValue.w) + _VectorValue.z;
+                half alpha = saturate(tex.a * amount);
+                return half4(rgb * alpha, alpha);
+            }
+            ENDHLSL
+        }
+    }
+    FallBack Off
 }

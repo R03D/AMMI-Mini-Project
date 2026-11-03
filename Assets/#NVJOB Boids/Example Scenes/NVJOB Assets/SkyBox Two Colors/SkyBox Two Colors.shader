@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2016 Unity Technologies. MIT license - license_unity.txt
+// Copyright (c) 2016 Unity Technologies. MIT license - license_unity.txt
 // #NVJOB SkyBox Two Colors. MIT license - license_nvjob.txt
 // Copyright (c) 2016 #NVJOB Nicholas Veselov - https://nvjob.github.io
 // SkyBox Two Colors V1.2 - https://nvjob.github.io/unity/skybox-two-colors
@@ -34,73 +34,49 @@ _NoiseIntensity("Noise Intensity", Float) = 1
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-
-SubShader {
-Tags { "RenderType" = "Background" "Queue" = "Background" }
-
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-Pass {
-//----------------------------------------------
-
-ZWrite Off
-Cull Off
-Fog { Mode Off }
-CGPROGRAM
-#pragma fragmentoption ARB_precision_hint_fastest
-#pragma vertex vert
-#pragma fragment frag
-#include "UnityCG.cginc"
-
-//----------------------------------------------
-
-struct appdata {
-float4 position : POSITION;
-float3 texcoord : TEXCOORD0;
-};
-
-//----------------------------------------------
-
-struct v2f {
-float4 position : SV_POSITION;
-float3 texcoord : TEXCOORD0;
-float4 worldpos : any;
-};
-
-//----------------------------------------------
-
-half4 _ColorA, _ColorB, _DirA, _DirB;
-half _NoiseScale, _NoiseIntensity, _IntensityA, _IntensityB;
-
-//----------------------------------------------
-
-v2f vert(appdata v) {
-v2f o;
-o.position = UnityObjectToClipPos(v.position);
-o.texcoord = v.texcoord;
-o.worldpos = o.position;
-return o;
-}
-
-//----------------------------------------------
-
-half4 frag(v2f i) : COLOR{
-float2 wc = (i.worldpos.xy / i.worldpos.w) * _NoiseScale;
-float4 dt = (dot(float2(171.0f, 231.0f), wc.xy));
-dt.rgb = frac(dt / float3(103.0f, 71.0f, 97.0f)) - float3(0.5f, 0.5f, 0.5f);
-half da = dot(normalize(i.texcoord), _DirA) * (0.11f + _DirA.w) + _IntensityA;
-half db = dot(normalize(i.texcoord), _DirB) * (0.11f + _DirB.w) + _IntensityB;
-return (lerp(_ColorA, _ColorB, pow(da * db, 2))) + (dt / 255.0f) * _NoiseIntensity;
-}
-
-//----------------------------------------------
-
-ENDCG
-}
-
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    SubShader
+    {
+        Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Background" "RenderType"="Background" }
+        Pass
+        {
+            Name "SkyboxTwoColorsURP"
+            Tags { "LightMode"="SRPDefaultUnlit" }
+            ZWrite Off
+            Cull Off
+            HLSLPROGRAM
+            #pragma target 3.0
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                half4 _ColorA, _ColorB;
+                float4 _DirA, _DirB;
+                float _IntensityA, _IntensityB, _NoiseScale, _NoiseIntensity;
+            CBUFFER_END
+            struct Attributes { float4 positionOS : POSITION; float3 texcoord : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 direction : TEXCOORD0; float4 clipPos : TEXCOORD1; };
+            Varyings vert(Attributes IN)
+            {
+                Varyings OUT;
+                OUT.positionCS = TransformObjectToHClip(IN.positionOS.xyz);
+                OUT.direction = IN.texcoord;
+                OUT.clipPos = OUT.positionCS;
+                return OUT;
+            }
+            half4 frag(Varyings IN) : SV_Target
+            {
+                float2 wc = IN.clipPos.xy / max(IN.clipPos.w, 0.0001) * _NoiseScale;
+                float dt = dot(float2(171.0, 231.0), wc);
+                half3 noise = frac(dt / float3(103.0, 71.0, 97.0)) - 0.5;
+                float3 dir = normalize(IN.direction);
+                float da = dot(dir, _DirA.xyz) * (0.11 + _DirA.w) + _IntensityA;
+                float db = dot(dir, _DirB.xyz) * (0.11 + _DirB.w) + _IntensityB;
+                half4 col = lerp(_ColorA, _ColorB, saturate(pow(da * db, 2.0)));
+                col.rgb += noise * (_NoiseIntensity / 255.0);
+                return half4(col.rgb, 1);
+            }
+            ENDHLSL
+        }
+    }
+    FallBack Off
 }

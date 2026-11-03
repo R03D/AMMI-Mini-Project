@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2016 Unity Technologies. MIT license - license_unity.txt
+// Copyright (c) 2016 Unity Technologies. MIT license - license_unity.txt
 // #NVJOB Water Shader - simple and fast. MIT license - license_nvjob.txt
 // #NVJOB Water Shader - simple and fast V1.4.5 - https://nvjob.github.io/unity/nvjob-water-shader
 // #NVJOB Nicholas Veselov - https://nvjob.github.io
@@ -60,7 +60,10 @@ public class Water : MonoBehaviour
     {
         //--------------
 
-        if (depthTextureModeOn) Camera.main.depthTextureMode = DepthTextureMode.Depth;
+        // URP uses the pipeline asset/camera setting for depth textures.
+        // Keep the old option null-safe for project scenes without a MainCamera.
+        if (depthTextureModeOn && Camera.main != null)
+            Camera.main.depthTextureMode |= DepthTextureMode.Depth;
 
         //--------------
     }
