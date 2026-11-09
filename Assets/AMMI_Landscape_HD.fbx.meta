@@ -3,7 +3,12 @@ guid: c36c13a1109d4db4692a70dce4e56912
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: HD_Ground
+    second: {fileID: 2100000, guid: 2772c74f6361879409221eb29b573be7, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
