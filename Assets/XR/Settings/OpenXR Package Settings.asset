@@ -873,7 +873,7 @@ MonoBehaviour:
   lateLatchingDebug: 0
   optimizeMultiviewRenderRegions: 0
   m_multiviewRenderRegionsOptimizationMode: 0
-  m_hasMigratedMultiviewRenderRegions: 0
+  m_hasMigratedMultiviewRenderRegions: 1
   spacewarpMotionVectorTextureFormat: 0
 --- !u!114 &7110526120487611287
 MonoBehaviour:
@@ -888,25 +888,25 @@ MonoBehaviour:
   m_Name: Standalone
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.OpenXRSettings
   features:
-  - {fileID: 62601396644543722}
-  - {fileID: -3560092751462967252}
   - {fileID: 3163357186860829665}
-  - {fileID: 7809174762213550954}
-  - {fileID: -1609928531375146818}
-  - {fileID: -3972098642692787614}
-  - {fileID: -5535284734953736461}
-  - {fileID: -4044512190857136822}
   - {fileID: 5199493454310504518}
-  - {fileID: -8340413208017739062}
-  - {fileID: -8683297488816847992}
-  - {fileID: -1049018517712137825}
-  - {fileID: 36376112617758059}
-  - {fileID: 4750523366382586018}
-  - {fileID: -1514117188951037134}
-  - {fileID: 6009023572129726368}
+  - {fileID: -5535284734953736461}
   - {fileID: 153819689678914182}
+  - {fileID: 6009023572129726368}
+  - {fileID: -1049018517712137825}
+  - {fileID: -8340413208017739062}
+  - {fileID: 4750523366382586018}
+  - {fileID: 36376112617758059}
   - {fileID: -8699365978379687733}
+  - {fileID: -4044512190857136822}
+  - {fileID: -3972098642692787614}
+  - {fileID: -8683297488816847992}
+  - {fileID: -3560092751462967252}
+  - {fileID: -1609928531375146818}
+  - {fileID: 7809174762213550954}
+  - {fileID: 62601396644543722}
   - {fileID: -50194177575576105}
+  - {fileID: -1514117188951037134}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 0
@@ -919,7 +919,7 @@ MonoBehaviour:
   m_symmetricProjection: 0
   m_optimizeMultiviewRenderRegions: 0
   m_multiviewRenderRegionsOptimizationMode: 0
-  m_hasMigratedMultiviewRenderRegionSetting: 0
+  m_hasMigratedMultiviewRenderRegionSetting: 1
   m_foveatedRenderingApi: 0
   m_useOpenXRPredictedTime: 0
 --- !u!114 &7350613244285431873
@@ -982,25 +982,25 @@ MonoBehaviour:
   m_Name: Android
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.OpenXRSettings
   features:
-  - {fileID: 103346457949172574}
-  - {fileID: -9168775367760622489}
-  - {fileID: 4417125563755265700}
-  - {fileID: 6989842109977392546}
-  - {fileID: 4543863552243333248}
-  - {fileID: 5650066333791623669}
-  - {fileID: 3368368832963978835}
-  - {fileID: -5474411945831523144}
-  - {fileID: -3106683323638077188}
-  - {fileID: -3293674922926834258}
-  - {fileID: -2754995753276140739}
   - {fileID: -7875490522090565804}
+  - {fileID: -9001109742284910512}
+  - {fileID: 4543863552243333248}
+  - {fileID: -2754995753276140739}
+  - {fileID: -3106683323638077188}
+  - {fileID: 7350613244285431873}
+  - {fileID: 2930077410093275490}
   - {fileID: -4549963399515943990}
   - {fileID: -7873739404277557646}
-  - {fileID: -3433478007138144165}
-  - {fileID: 2930077410093275490}
-  - {fileID: 7350613244285431873}
+  - {fileID: 6989842109977392546}
   - {fileID: -5710283919506932092}
-  - {fileID: -9001109742284910512}
+  - {fileID: -3293674922926834258}
+  - {fileID: -5474411945831523144}
+  - {fileID: 4417125563755265700}
+  - {fileID: -9168775367760622489}
+  - {fileID: 3368368832963978835}
+  - {fileID: 5650066333791623669}
+  - {fileID: 103346457949172574}
+  - {fileID: -3433478007138144165}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 0
@@ -1013,6 +1013,6 @@ MonoBehaviour:
   m_symmetricProjection: 0
   m_optimizeMultiviewRenderRegions: 0
   m_multiviewRenderRegionsOptimizationMode: 0
-  m_hasMigratedMultiviewRenderRegionSetting: 0
+  m_hasMigratedMultiviewRenderRegionSetting: 1
   m_foveatedRenderingApi: 0
   m_useOpenXRPredictedTime: 0
