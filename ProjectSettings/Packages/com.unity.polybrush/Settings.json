@@ -74,7 +74,7 @@
             {
                 "type": "UnityEditor.Polybrush.PrefabLoadout, Unity.Polybrush.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
                 "key": "ScatteringEditor.userLoadout",
-                "value": "{\"m_Value\":{\"infos\":[]}}"
+                "value": "{\"m_Value\":{\"infos\":[{\"palette\":{\"fileID\":11400000,\"guid\":\"45626605b492be44f8a85e0c07ece5fd\",\"type\":2},\"prefab\":{\"fileID\":7737771700348588781,\"guid\":\"3df8dce1c9af92e4e96833d6dc7cb050\",\"type\":3}},{\"palette\":{\"fileID\":11400000,\"guid\":\"45626605b492be44f8a85e0c07ece5fd\",\"type\":2},\"prefab\":{\"fileID\":7737771700348588781,\"guid\":\"fea7a763eb67cab4392863e8f98f7c1d\",\"type\":3}}]}}"
             },
             {
                 "type": "System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
