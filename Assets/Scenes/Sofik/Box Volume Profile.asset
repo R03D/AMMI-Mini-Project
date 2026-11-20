@@ -18,13 +18,13 @@ MonoBehaviour:
     m_Value: 1
   threshold:
     m_OverrideState: 1
-    m_Value: 0.61
+    m_Value: 0.55
   intensity:
     m_OverrideState: 1
-    m_Value: 6.29
+    m_Value: 8.45
   scatter:
     m_OverrideState: 1
-    m_Value: 0.69
+    m_Value: 0.774
   clamp:
     m_OverrideState: 1
     m_Value: 65472
@@ -86,7 +86,7 @@ MonoBehaviour:
     m_Value: -100
   colorFilter:
     m_OverrideState: 1
-    m_Value: {r: 0.45773426, g: 0.4236383, b: 0.754717, a: 1}
+    m_Value: {r: 0.80205524, g: 0.7783019, b: 1, a: 1}
   hueShift:
     m_OverrideState: 0
     m_Value: -94
