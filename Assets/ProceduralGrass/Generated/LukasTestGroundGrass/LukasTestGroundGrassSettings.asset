@@ -18,7 +18,7 @@ MonoBehaviour:
   computeShaderUpdate: {fileID: 7200000, guid: aadbf57ddda747b478018a912fd2af7d, type: 3}
   proceduralRendererPrefab: {fileID: 0}
   proceduralSettings: {fileID: 11400000, guid: d6593f40a5676bf44982b05822500ee4, type: 2}
-  spacingAtMaxDensity: 0.45
+  spacingAtMaxDensity: 0.3
   jitterAmount: 0.5
   isProcedural: 1
   decorationPrefab: {fileID: 0}

@@ -11,13 +11,13 @@ using TerrainTesselationTools;
 
 public static class GenerateSculptedGroundGrass
 {
-    const string GeneratedFolder = "Assets/ProceduralGrass/Generated/LukasTestGroundGrass";
     const string PrefabPath = "Assets/ProceduralGrass/Demos/DemoAssets/Tiles/GrassTile.prefab";
     const string DefaultGrassPath = "Assets/ProceduralGrass/Demos/DemoAssets/GrassSOs/DefaultGrass.asset";
-    const float TileSize = 20f;
+    const float TileSize = 25f;
     const float PointSpacing = 0.3f;
-    const int TextureResolution = 96;
+    const int TextureResolution = 64;
     const float HeightForce = 100f;
+    const float MaskPaddingMeters = 1.8f;
 
     [MenuItem("Tools/Procedural Grass/Generate Lukas Test Ground Grass")]
     public static void Generate()
@@ -47,17 +47,18 @@ public static class GenerateSculptedGroundGrass
         if (pathWaterColliders.Count == 0)
             throw new Exception("No path/water colliders were found. Grass generation stopped to avoid covering paths or water.");
 
+        var generatedFolder = "Assets/ProceduralGrass/Generated/LukasTestGroundGrass_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
         var previousGeneratedRoot = GameObject.Find("Grass - Generated on Sculpted Ground");
+        if (previousGeneratedRoot != null) previousGeneratedRoot.SetActive(false);
         if (previousGeneratedRoot != null) UnityEngine.Object.DestroyImmediate(previousGeneratedRoot);
-        AssetDatabase.DeleteAsset(GeneratedFolder);
-        Directory.CreateDirectory(Path.Combine(Application.dataPath, "ProceduralGrass/Generated/LukasTestGroundGrass"));
+        Directory.CreateDirectory(Path.Combine(Application.dataPath, generatedFolder.Substring("Assets/".Length)));
         AssetDatabase.Refresh();
         var grassSource = AssetDatabase.LoadAssetAtPath<TerrainDecorationSO>(DefaultGrassPath);
         if (grassSource == null) throw new Exception("Could not load DefaultGrass settings asset.");
         var grassSettings = UnityEngine.Object.Instantiate(grassSource);
         grassSettings.name = "Lukas Test Ground Grass Settings";
         grassSettings.spacingAtMaxDensity = PointSpacing;
-        AssetDatabase.CreateAsset(grassSettings, GeneratedFolder + "/LukasTestGroundGrassSettings.asset");
+        AssetDatabase.CreateAsset(grassSettings, generatedFolder + "/LukasTestGroundGrassSettings.asset");
         AssetDatabase.SaveAssets();
 
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
@@ -92,6 +93,9 @@ public static class GenerateSculptedGroundGrass
             float z0 = minZ + tz * TileSize;
             float width = Mathf.Min(TileSize, maxX - x0);
             float depth = Mathf.Min(TileSize, maxZ - z0);
+            var tileBounds = new Bounds(new Vector3(x0 + width * 0.5f, groundBounds.center.y, z0 + depth * 0.5f),
+                new Vector3(width + MaskPaddingMeters * 2f, groundBounds.size.y + 200f, depth + MaskPaddingMeters * 2f));
+            var tileObstacles = pathWaterColliders.Where(c => c != null && c.bounds.Intersects(tileBounds)).ToArray();
             int res = TextureResolution;
             var heights = new Color[res * res];
             var mask = new Color[res * res];
@@ -112,48 +116,43 @@ public static class GenerateSculptedGroundGrass
                 samples++;
                 heights[i] = new Color(Mathf.Clamp01(groundHit.point.y / HeightForce), 0, 0, 1);
                 bool blocked = false;
-                foreach (var obstacle in pathWaterColliders)
+                foreach (var obstacle in tileObstacles)
                 {
+                    var obstacleBounds = obstacle.bounds;
+                    if (x < obstacleBounds.min.x || x > obstacleBounds.max.x ||
+                        z < obstacleBounds.min.z || z > obstacleBounds.max.z)
+                        continue;
                     if (obstacle.Raycast(ray, out RaycastHit obstacleHit, maxDistance) && obstacleHit.point.y >= groundHit.point.y - 0.08f)
                     { blocked = true; break; }
                 }
                 if (blocked) { excluded++; mask[i] = Color.black; }
                 else { valid++; mask[i] = Color.white; }
             }
-                float paddingMeters = 0.8f;
+                float paddingMeters = MaskPaddingMeters;
                 Color[] originalMask = (Color[])mask.Clone();
-                float paddingSquared = paddingMeters * paddingMeters;
-
                 int paddingX = Mathf.CeilToInt(paddingMeters / width * res);
                 int paddingZ = Mathf.CeilToInt(paddingMeters / depth * res);
+                var horizontalMask = new Color[mask.Length];
+                for (int py = 0; py < res; py++)
+                    for (int px = 0; px < res; px++)
+                    {
+                        bool blocked = false;
+                        int minSampleX = Mathf.Max(0, px - paddingX);
+                        int maxSampleX = Mathf.Min(res - 1, px + paddingX);
+                        for (int xSample = minSampleX; xSample <= maxSampleX; xSample++)
+                            if (originalMask[py * res + xSample].r < 0.5f) { blocked = true; break; }
+                        horizontalMask[py * res + px] = blocked ? Color.black : Color.white;
+                    }
 
                 for (int py = 0; py < res; py++)
                     for (int px = 0; px < res; px++)
                     {
-                        int sourceIndex = py * res + px;
-
-                        // Black pixels are obstacles or areas outside the ground.
-                        if (originalMask[sourceIndex].r > 0.5f)
-                            continue;
-
-                        for (int dz = -paddingZ; dz <= paddingZ; dz++)
-                            for (int dx = -paddingX; dx <= paddingX; dx++)
-                            {
-                                float offsetX = dx * width / res;
-                                float offsetZ = dz * depth / res;
-
-                                if (offsetX * offsetX + offsetZ * offsetZ > paddingSquared)
-                                    continue;
-
-                                int targetX = px + dx;
-                                int targetY = py + dz;
-
-                                if (targetX >= 0 && targetX < res &&
-                                    targetY >= 0 && targetY < res)
-                                {
-                                    mask[targetY * res + targetX] = Color.black;
-                                }
-                            }
+                        bool blocked = false;
+                        int minY = Mathf.Max(0, py - paddingZ);
+                        int maxY = Mathf.Min(res - 1, py + paddingZ);
+                        for (int ySample = minY; ySample <= maxY; ySample++)
+                            if (horizontalMask[ySample * res + px].r < 0.5f) { blocked = true; break; }
+                        mask[py * res + px] = blocked ? Color.black : Color.white;
                     }
 
                 // Recount allowed pixels after expanding the mask.
@@ -169,8 +168,8 @@ public static class GenerateSculptedGroundGrass
             hTex.SetPixels(heights); hTex.Apply(false, false);
             var mTex = new Texture2D(res, res, TextureFormat.RGBA32, false, true) { name = $"Mask_{tx}_{tz}", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             mTex.SetPixels(mask); mTex.Apply(false, false);
-            AssetDatabase.CreateAsset(hTex, $"{GeneratedFolder}/Height_{tx}_{tz}.asset");
-            AssetDatabase.CreateAsset(mTex, $"{GeneratedFolder}/Mask_{tx}_{tz}.asset");
+            AssetDatabase.CreateAsset(hTex, $"{generatedFolder}/Height_{tx}_{tz}.asset");
+            AssetDatabase.CreateAsset(mTex, $"{generatedFolder}/Mask_{tx}_{tz}.asset");
 
             var tile = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
             tile.name = $"GrassTile_{tx:D2}_{tz:D2}";
@@ -203,8 +202,6 @@ public static class GenerateSculptedGroundGrass
 
         foreach (var temporaryCollider in temporaryMaskColliders)
             if (temporaryCollider != null) UnityEngine.Object.DestroyImmediate(temporaryCollider);
-        foreach (var temporaryCollider in temporaryMaskColliders)
-            if (temporaryCollider != null) UnityEngine.Object.DestroyImmediate(temporaryCollider);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
@@ -217,7 +214,8 @@ public static class GenerateSculptedGroundGrass
         for (var current = t; current != null; current = current.parent)
         {
             string n = current.name.ToLowerInvariant();
-            if (n.Contains("path") || n.Contains("water") || n.Contains("Wood railing post") || n.Contains("bank")) return true;
+            if (n.Contains("path") || n.Contains("water") || n.Contains("bridge") || n.Contains("road") ||
+                (n.Contains("riverbank") && !n.Contains("wildflower"))) return true;
         }
         return false;
     }
