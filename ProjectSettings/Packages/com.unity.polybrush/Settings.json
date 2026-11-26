@@ -54,7 +54,7 @@
             {
                 "type": "UnityEngine.Polybrush.BrushMirror, Unity.Polybrush, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
                 "key": "Brush.MirrorAxis",
-                "value": "{\"m_Value\":0}"
+                "value": "{\"m_Value\":3}"
             },
             {
                 "type": "UnityEngine.Polybrush.MirrorCoordinateSpace, Unity.Polybrush, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -74,12 +74,12 @@
             {
                 "type": "UnityEditor.Polybrush.PrefabLoadout, Unity.Polybrush.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
                 "key": "ScatteringEditor.userLoadout",
-                "value": "{\"m_Value\":{\"infos\":[{\"palette\":{\"fileID\":11400000,\"guid\":\"45626605b492be44f8a85e0c07ece5fd\",\"type\":2},\"prefab\":{\"fileID\":7733339445370539976,\"guid\":\"eae282ced33b74140b668fb902af6d44\",\"type\":3}},{\"palette\":{\"fileID\":11400000,\"guid\":\"45626605b492be44f8a85e0c07ece5fd\",\"type\":2},\"prefab\":{\"fileID\":6853804256271815428,\"guid\":\"a22de254fda32184784881cbf3b484e1\",\"type\":3}},{\"palette\":{\"fileID\":11400000,\"guid\":\"45626605b492be44f8a85e0c07ece5fd\",\"type\":2},\"prefab\":{\"fileID\":5127406509901702237,\"guid\":\"8c7bc13b48e07624cbeab19070eac416\",\"type\":3}}]}}"
+                "value": "{\"m_Value\":{\"infos\":[{\"palette\":{\"fileID\":11400000,\"guid\":\"45626605b492be44f8a85e0c07ece5fd\",\"type\":2},\"prefab\":{\"fileID\":4634890197122548094,\"guid\":\"03da6eae34e8ba847b5e9dac4260a25a\",\"type\":3}}]}}"
             },
             {
                 "type": "System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
                 "key": "ScatteringEditor.PreviewThumSize",
-                "value": "{\"m_Value\":71}"
+                "value": "{\"m_Value\":86}"
             },
             {
                 "type": "System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
