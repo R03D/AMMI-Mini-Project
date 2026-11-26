@@ -112,3 +112,7 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Optional oversized Procedural Grass demo scene; keep local, don't commit
+/Assets/ProceduralGrass/Demos/ExampleStylesDemo.unity
+/Assets/ProceduralGrass/Demos/ExampleStylesDemo.unity.meta
