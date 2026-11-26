@@ -10,7 +10,11 @@ public class FlowerBed : MonoBehaviour
     public int maximumFlowers = 3;
     public int totalFlowers = 15;
     public float waterNeeded = 2f;
-    public float growDelay = 0.15f;
+    [Tooltip("Maximum random delay before each flower starts growing.")]
+    [Min(0f)] public float growDelay = 0.15f;
+    [Min(0.01f)] public float growthDuration = 2f;
+    [Range(0.01f, 1f)] public float startingScale = 0.05f;
+    [Min(0f)] public float minimumFlowerSpacing = 0.2f;
 
     private string plantedType;
     private GameObject flowerPrefab;
@@ -65,33 +69,32 @@ public class FlowerBed : MonoBehaviour
 
     private IEnumerator GrowFlowers()
     {
-        Bounds bounds = plantingArea.bounds;
         int count = Mathf.Max(1, totalFlowers);
-        int columns = Mathf.CeilToInt(Mathf.Sqrt(count));
-        int rows = Mathf.CeilToInt((float)count / columns);
+        Vector3 center = plantingArea.center;
+        Vector3 half = plantingArea.size * 0.5f;
 
-        int created = 0;
+        List<Vector3> occupiedPositions = new(plantedPositions);
 
-        for (int row = 0; row < rows && created < count; row++)
+        for (int i = 0; i < count; i++)
         {
-            for (int col = 0; col < columns && created < count; col++)
+            bool found = false;
+            Vector3 position = Vector3.zero;
+
+            for (int attempt = 0; attempt < 100; attempt++)
             {
-                float x = Mathf.Lerp(
-                    bounds.min.x, bounds.max.x,
-                    (col + 0.5f) / columns);
+                Vector3 local = new Vector3(
+                    center.x + Random.Range(-half.x, half.x),
+                    center.y - half.y,
+                    center.z + Random.Range(-half.z, half.z));
 
-                float z = Mathf.Lerp(
-                    bounds.min.z, bounds.max.z,
-                    (row + 0.5f) / rows);
-
-                Vector3 pos = new Vector3(x, bounds.min.y, z);
+                position = plantingArea.transform.TransformPoint(local);
 
                 bool occupied = false;
-                foreach (Vector3 planted in plantedPositions)
+                foreach (Vector3 other in occupiedPositions)
                 {
                     if (Vector2.Distance(
-                        new Vector2(pos.x, pos.z),
-                        new Vector2(planted.x, planted.z)) < 0.2f)
+                        new Vector2(position.x, position.z),
+                        new Vector2(other.x, other.z)) < minimumFlowerSpacing)
                     {
                         occupied = true;
                         break;
@@ -100,19 +103,51 @@ public class FlowerBed : MonoBehaviour
 
                 if (!occupied)
                 {
-                    GameObject newFlower =
-                        Instantiate(flowerPrefab, pos,
-                            Quaternion.Euler(0, Random.Range(0, 360), 0),
-                            transform);
-
-                    newFlower.transform.localScale *=
-                        Random.Range(0.85f, 1.1f);
+                    found = true;
+                    break;
                 }
-
-                created++;
-                yield return new WaitForSeconds(growDelay);
             }
+
+            if (!found)
+                break;
+
+            GameObject newFlower = Instantiate(
+                flowerPrefab, position,
+                Quaternion.Euler(0, Random.Range(0f, 360f), 0),
+                transform);
+
+            Transform flowerTransform = newFlower.transform;
+            Vector3 finalScale = flowerTransform.localScale * Random.Range(0.85f, 1.1f);
+            flowerTransform.localScale = finalScale * startingScale;
+            occupiedPositions.Add(position);
+
+            StartCoroutine(AnimateGrowth(flowerTransform, finalScale,
+                Random.Range(0f, Mathf.Max(0f, growDelay)),
+                Mathf.Max(0.01f, growthDuration * Random.Range(0.9f, 1.1f))));
         }
+
+        yield break;
+    }
+
+    private IEnumerator AnimateGrowth(Transform flower, Vector3 finalScale,
+        float delay, float duration)
+    {
+        Vector3 initialScale = flower.localScale;
+        if (delay > 0f)
+            yield return new WaitForSeconds(delay);
+
+        float elapsed = 0f;
+        while (elapsed < duration && flower != null)
+        {
+            float t = Mathf.SmoothStep(0f, 1f, elapsed / duration);
+            flower.localScale = Vector3.Lerp(initialScale, finalScale, t);
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+
+        if (flower != null)
+            flower.localScale = finalScale;
     }
 }
+
 

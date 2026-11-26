@@ -704,7 +704,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5946470764048057394, guid: a3d99591fa5f9e643b982bd30a4c0e7b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2.5991344
+      value: -3.117
       objectReference: {fileID: 0}
     - target: {fileID: 5946470764048057394, guid: a3d99591fa5f9e643b982bd30a4c0e7b, type: 3}
       propertyPath: m_LocalPosition.y
@@ -712,7 +712,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5946470764048057394, guid: a3d99591fa5f9e643b982bd30a4c0e7b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 10.276369
+      value: 10.559
       objectReference: {fileID: 0}
     - target: {fileID: 5946470764048057394, guid: a3d99591fa5f9e643b982bd30a4c0e7b, type: 3}
       propertyPath: m_LocalRotation.w
@@ -782,8 +782,8 @@ Transform:
   m_GameObject: {fileID: 113599728}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -12.11, y: -0.229, z: 0.66}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -11.9, y: 0.2, z: 2.76}
+  m_LocalScale: {x: 7.35, y: 1, z: 5.8}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1759104622}
@@ -1196,9 +1196,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bf7151579c38e2a44be94ba8773876c1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 247989180}
-    - targetCorrespondingSourceObject: {fileID: 8885931781525014449, guid: bf7151579c38e2a44be94ba8773876c1, type: 3}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bf7151579c38e2a44be94ba8773876c1, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 247989179}
+      addedObject: {fileID: 247989181}
   m_SourcePrefab: {fileID: 100100000, guid: bf7151579c38e2a44be94ba8773876c1, type: 3}
 --- !u!4 &247989175 stripped
 Transform:
@@ -1353,29 +1353,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 1
   m_PhysicsTriggerInteraction: 1
---- !u!1 &247989178 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8885931781525014449, guid: bf7151579c38e2a44be94ba8773876c1, type: 3}
-  m_PrefabInstance: {fileID: 247989174}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &247989179
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 247989178}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5a2a9c34df4095f47b9ca8f975175f5b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.SpatialTracking::UnityEngine.SpatialTracking.TrackedPoseDriver
-  m_Device: 0
-  m_PoseSource: 2
-  m_PoseProviderComponent: {fileID: 0}
-  m_TrackingType: 0
-  m_UpdateType: 0
-  m_UseRelativeTransform: 0
 --- !u!135 &247989180
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -1397,6 +1374,80 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.08
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &247989181
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 247989176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2fadf230d1919748a9aa21d40f74619, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.XR.TrackedPoseDriver
+  m_TrackingType: 0
+  m_UpdateType: 0
+  m_IgnoreTrackingState: 0
+  m_PositionInput:
+    m_UseReference: 1
+    m_Action:
+      m_Name: Position
+      m_Type: 0
+      m_ExpectedControlType: Vector3
+      m_Id: 83d437d8-86da-4c01-ace9-3b6db6b8cd92
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+      m_Priority: 0
+    m_Reference: {fileID: -2024308242397127297, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  m_RotationInput:
+    m_UseReference: 1
+    m_Action:
+      m_Name: Rotation
+      m_Type: 0
+      m_ExpectedControlType: Quaternion
+      m_Id: da84c650-7354-49aa-b6b0-0f6d4e288f03
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+      m_Priority: 0
+    m_Reference: {fileID: 8248158260566104461, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  m_TrackingStateInput:
+    m_UseReference: 1
+    m_Action:
+      m_Name: Tracking State
+      m_Type: 0
+      m_ExpectedControlType: Integer
+      m_Id: a7e76847-39c3-48e9-9a5b-c34ec19e09b1
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+      m_Priority: 0
+    m_Reference: {fileID: 684395432459739428, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  m_PositionAction:
+    m_Name: 
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 02fcfe75-002c-4eec-a5c9-04042c136c5d
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings: []
+    m_Flags: 0
+    m_Priority: 0
+  m_RotationAction:
+    m_Name: 
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: aa28be06-15cd-45fa-80eb-3a0c72c1444f
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings: []
+    m_Flags: 0
+    m_Priority: 0
 --- !u!1001 &261268723
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2089,8 +2140,8 @@ Transform:
   m_GameObject: {fileID: 412716920}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.271, y: 3.479, z: 77.16}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -2.32, y: 4.01, z: 75.19}
+  m_LocalScale: {x: 7.35, y: 1, z: 5.8}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 984433597}
@@ -2881,9 +2932,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 56186ccf27ad7864681108ed88349071, type: 3}
       insertIndex: -1
       addedObject: {fileID: 809597102}
-    - targetCorrespondingSourceObject: {fileID: -6814558687563435631, guid: 56186ccf27ad7864681108ed88349071, type: 3}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 56186ccf27ad7864681108ed88349071, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 809597101}
+      addedObject: {fileID: 809597103}
   m_SourcePrefab: {fileID: 100100000, guid: 56186ccf27ad7864681108ed88349071, type: 3}
 --- !u!4 &809597097 stripped
 Transform:
@@ -3038,29 +3089,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 1
   m_PhysicsTriggerInteraction: 1
---- !u!1 &809597100 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: -6814558687563435631, guid: 56186ccf27ad7864681108ed88349071, type: 3}
-  m_PrefabInstance: {fileID: 809597096}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &809597101
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 809597100}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5a2a9c34df4095f47b9ca8f975175f5b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.SpatialTracking::UnityEngine.SpatialTracking.TrackedPoseDriver
-  m_Device: 0
-  m_PoseSource: 2
-  m_PoseProviderComponent: {fileID: 0}
-  m_TrackingType: 0
-  m_UpdateType: 0
-  m_UseRelativeTransform: 0
 --- !u!135 &809597102
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -3082,6 +3110,80 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.08
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &809597103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 809597098}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2fadf230d1919748a9aa21d40f74619, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.XR.TrackedPoseDriver
+  m_TrackingType: 0
+  m_UpdateType: 0
+  m_IgnoreTrackingState: 0
+  m_PositionInput:
+    m_UseReference: 1
+    m_Action:
+      m_Name: Position
+      m_Type: 0
+      m_ExpectedControlType: Vector3
+      m_Id: 9761fa00-4f23-4dd6-a389-eb80fcbb6b92
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+      m_Priority: 0
+    m_Reference: {fileID: -3326005586356538449, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  m_RotationInput:
+    m_UseReference: 1
+    m_Action:
+      m_Name: Rotation
+      m_Type: 0
+      m_ExpectedControlType: Quaternion
+      m_Id: e677b638-abee-496a-b46a-9dde8cd2cd7e
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+      m_Priority: 0
+    m_Reference: {fileID: 5101698808175986029, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  m_TrackingStateInput:
+    m_UseReference: 1
+    m_Action:
+      m_Name: Tracking State
+      m_Type: 0
+      m_ExpectedControlType: Integer
+      m_Id: 381e81bc-be0a-4c42-aa31-4453a6d941fc
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+      m_Priority: 0
+    m_Reference: {fileID: -1277054153949319361, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  m_PositionAction:
+    m_Name: 
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 929f7e03-c9b7-4765-9796-858feb71810b
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings: []
+    m_Flags: 0
+    m_Priority: 0
+  m_RotationAction:
+    m_Name: 
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 4040a10c-adee-4fec-9d4c-bdba72ae8533
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings: []
+    m_Flags: 0
+    m_Priority: 0
 --- !u!1 &814202315
 GameObject:
   m_ObjectHideFlags: 0
@@ -3114,9 +3216,12 @@ MonoBehaviour:
   plantingArea: {fileID: 1531248534}
   minimumFlowers: 2
   maximumFlowers: 3
-  totalFlowers: 20
+  totalFlowers: 300
   waterNeeded: 2
   growDelay: 0.15
+  growthDuration: 2
+  startingScale: 0.05
+  minimumFlowerSpacing: 0.2
 --- !u!4 &814202317
 Transform:
   m_ObjectHideFlags: 0
@@ -3314,15 +3419,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7480933401819756794, guid: ea09a1c1290b4654898c5d7f62b93f02, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -8.734478
+      value: -8.671
       objectReference: {fileID: 0}
     - target: {fileID: 7480933401819756794, guid: ea09a1c1290b4654898c5d7f62b93f02, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.3378172
+      value: -0.393
       objectReference: {fileID: 0}
     - target: {fileID: 7480933401819756794, guid: ea09a1c1290b4654898c5d7f62b93f02, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.40040588
+      value: -0.654
       objectReference: {fileID: 0}
     - target: {fileID: 7480933401819756794, guid: ea09a1c1290b4654898c5d7f62b93f02, type: 3}
       propertyPath: m_LocalRotation.w
@@ -8369,9 +8474,12 @@ MonoBehaviour:
   plantingArea: {fileID: 412716921}
   minimumFlowers: 2
   maximumFlowers: 3
-  totalFlowers: 20
+  totalFlowers: 300
   waterNeeded: 2
   growDelay: 0.15
+  growthDuration: 2
+  startingScale: 0.05
+  minimumFlowerSpacing: 0.2
 --- !u!4 &984433597
 Transform:
   m_ObjectHideFlags: 0
@@ -9084,15 +9192,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6055194884875190998, guid: 6d60bd8d0ba5ed2459cd8da53646fe79, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -4.471531
+      value: -4.645
       objectReference: {fileID: 0}
     - target: {fileID: 6055194884875190998, guid: 6d60bd8d0ba5ed2459cd8da53646fe79, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3.453
+      value: 3.482
       objectReference: {fileID: 0}
     - target: {fileID: 6055194884875190998, guid: 6d60bd8d0ba5ed2459cd8da53646fe79, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 78.39917
+      value: 78.715
       objectReference: {fileID: 0}
     - target: {fileID: 6055194884875190998, guid: 6d60bd8d0ba5ed2459cd8da53646fe79, type: 3}
       propertyPath: m_LocalRotation.w
@@ -9382,15 +9490,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7480933401819756794, guid: ea09a1c1290b4654898c5d7f62b93f02, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -9.05
+      value: -8.935
       objectReference: {fileID: 0}
     - target: {fileID: 7480933401819756794, guid: ea09a1c1290b4654898c5d7f62b93f02, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.239
+      value: -0.228
       objectReference: {fileID: 0}
     - target: {fileID: 7480933401819756794, guid: ea09a1c1290b4654898c5d7f62b93f02, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.473
+      value: -0.63
       objectReference: {fileID: 0}
     - target: {fileID: 7480933401819756794, guid: ea09a1c1290b4654898c5d7f62b93f02, type: 3}
       propertyPath: m_LocalRotation.w
@@ -10317,7 +10425,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5946470764048057394, guid: a3d99591fa5f9e643b982bd30a4c0e7b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2.6702976
+      value: -2.88
       objectReference: {fileID: 0}
     - target: {fileID: 5946470764048057394, guid: a3d99591fa5f9e643b982bd30a4c0e7b, type: 3}
       propertyPath: m_LocalPosition.y
@@ -10325,7 +10433,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5946470764048057394, guid: a3d99591fa5f9e643b982bd30a4c0e7b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 10.312233
+      value: 10.598
       objectReference: {fileID: 0}
     - target: {fileID: 5946470764048057394, guid: a3d99591fa5f9e643b982bd30a4c0e7b, type: 3}
       propertyPath: m_LocalRotation.w
@@ -10725,8 +10833,8 @@ Transform:
   m_GameObject: {fileID: 1531248533}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.2, y: 3.637, z: -5.731}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -4.45, y: 3.97, z: -3.55}
+  m_LocalScale: {x: 7.35, y: 1, z: 5.8}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 814202317}
@@ -10915,8 +11023,8 @@ Transform:
   m_GameObject: {fileID: 1588892085}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.49, y: 3.46, z: 9.05}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0.34, y: 3.96, z: 6.91}
+  m_LocalScale: {x: 7.35, y: 1, z: 5.8}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1742534874}
@@ -10941,6 +11049,7 @@ GameObject:
   - component: {fileID: 1599701506}
   - component: {fileID: 1599701505}
   - component: {fileID: 1599701504}
+  - component: {fileID: 1599701508}
   m_Layer: 0
   m_Name: XR Origin (VR)
   m_TagString: Untagged
@@ -11062,7 +11171,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b1e8c997df241c1a67045eeac79b41b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit.Samples.StarterAssets::UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets.DynamicMoveProvider
-  m_Mediator: {fileID: 0}
+  m_Mediator: {fileID: 1599701504}
   m_TransformationPriority: 0
   m_MoveSpeed: 5
   m_InAirControlModifier: 0.5
@@ -11100,11 +11209,58 @@ MonoBehaviour:
     m_ObjectReferenceObject: {fileID: 0}
     m_ManualValue: {x: 0, y: 0}
   m_UseGravity: 1
-  m_HeadTransform: {fileID: 0}
-  m_LeftControllerTransform: {fileID: 0}
-  m_RightControllerTransform: {fileID: 0}
+  m_HeadTransform: {fileID: 2118759381}
+  m_LeftControllerTransform: {fileID: 247989175}
+  m_RightControllerTransform: {fileID: 809597097}
   m_LeftHandMovementDirection: 0
   m_RightHandMovementDirection: 0
+--- !u!114 &1599701508
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1599701500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75b29b6c6428c984a8a73ffc2d58063b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning.ContinuousTurnProvider
+  m_Mediator: {fileID: 1599701504}
+  m_TransformationPriority: 0
+  m_TurnSpeed: 110
+  m_EnableTurnLeftRight: 1
+  m_EnableTurnAround: 0
+  m_LeftHandTurnInput:
+    m_InputSourceMode: 2
+    m_InputAction:
+      m_Name: Left Hand Turn
+      m_Type: 0
+      m_ExpectedControlType: Vector2
+      m_Id: cb69d2dd-d2eb-41bf-8612-6efc64c84c36
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+      m_Priority: 0
+    m_InputActionReference: {fileID: 0}
+    m_ObjectReferenceObject: {fileID: 0}
+    m_ManualValue: {x: 0, y: 0}
+  m_RightHandTurnInput:
+    m_InputSourceMode: 2
+    m_InputAction:
+      m_Name: Right Hand Turn
+      m_Type: 0
+      m_ExpectedControlType: Vector2
+      m_Id: 6c0aa68f-ca86-4fd9-a89f-9e7427a9f7fe
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+      m_Priority: 0
+    m_InputActionReference: {fileID: -6493913391331992944, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+    m_ObjectReferenceObject: {fileID: 0}
+    m_ManualValue: {x: 0, y: 0}
 --- !u!1 &1639430924
 GameObject:
   m_ObjectHideFlags: 0
@@ -11486,9 +11642,12 @@ MonoBehaviour:
   plantingArea: {fileID: 1588892086}
   minimumFlowers: 2
   maximumFlowers: 3
-  totalFlowers: 20
+  totalFlowers: 300
   waterNeeded: 2
   growDelay: 0.15
+  growthDuration: 2
+  startingScale: 0.05
+  minimumFlowerSpacing: 0.2
 --- !u!4 &1742534874
 Transform:
   m_ObjectHideFlags: 0
@@ -11520,6 +11679,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1759104622}
+  - component: {fileID: 1759104623}
   m_Layer: 0
   m_Name: FlowerBed4
   m_TagString: Untagged
@@ -11549,6 +11709,27 @@ Transform:
   - {fileID: 1726468680}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1759104623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1759104621}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c16f777a6ea32f48ade09583f806b1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlowerBed
+  plantingArea: {fileID: 113599730}
+  minimumFlowers: 2
+  maximumFlowers: 3
+  totalFlowers: 400
+  waterNeeded: 2
+  growDelay: 0.15
+  growthDuration: 2
+  startingScale: 0.05
+  minimumFlowerSpacing: 0.2
 --- !u!1001 &1765253096
 PrefabInstance:
   m_ObjectHideFlags: 0
