@@ -113,7 +113,7 @@ AudioSource:
   Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
-  DopplerLevel: 1
+  DopplerLevel: 0
   MinDistance: 1
   MaxDistance: 500
   Pan2D: 0
@@ -150,7 +150,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
+      value: 1
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -205,12 +205,13 @@ MonoBehaviour:
   sounds:
   - {fileID: 8300000, guid: 1533a77667a671d4fb4455dcaabcf47d, type: 3}
   - {fileID: 8300000, guid: 14c0942422952284e94b8bdea84ba5ae, type: 3}
-  playChance: 0.6
-  minVolume: 0.7
-  maxVolume: 1
+  - {fileID: 8300000, guid: cd8c1fca66073574a90a860bcabfc418, type: 3}
+  playChance: 0.5
+  minVolume: 0.345
+  maxVolume: 0.782
   minPitch: 0.85
   maxPitch: 1.15
-  cooldown: 1.5
+  cooldown: 1.83
   requiredTag: Player
 --- !u!135 &4718471548987469483
 SphereCollider:
