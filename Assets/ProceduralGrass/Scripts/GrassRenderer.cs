@@ -25,6 +25,10 @@ namespace ProceduralGrass
 
         private bool startExecuted;
         [SerializeField] private bool generatePointsAtRuntime;
+        [SerializeField] private bool checkMaskAfterJitter;
+        [SerializeField] private int heightTextureBorder;
+        private Vector2 heightUvScale = Vector2.one;
+        private Vector2 heightUvOffset;
 
         public static event EventHandler onRefresh;
         private ProceduralGrassSettingsSO settings;
@@ -49,6 +53,7 @@ namespace ProceduralGrass
             BirdViewUVCalculator birdViewUVs = transform.parent.GetComponent<BirdViewUVCalculator>();
             uvsValues = birdViewUVs.GetBirdViewUVs();
             heightmapTexture = birdViewUVs.GetTexture();
+            ConfigureHeightSampling(heightmapTexture);
             settings = (ProceduralGrassSettingsSO)terrainDecorationSO.proceduralSettings;
             InitIndirectArgs();
 
@@ -83,6 +88,11 @@ namespace ProceduralGrass
             if (!Application.isPlaying || !startExecuted) return;
             if (renderingCamera == null) renderingCamera = Camera.main;
             if (renderingCamera == null) return;
+            // The shader already rejects all origins beyond this range. Skip fully distant tiles.
+            float maxDistance = settings.renderSettings.distanceCullingNone;
+            if (maxDistance < 0 ||
+                renderParams.worldBounds.SqrDistance(renderingCamera.transform.position) > maxDistance * maxDistance)
+                return;
             UpdateCompute();
         }
         private void OnValidate()
@@ -130,6 +140,8 @@ namespace ProceduralGrass
             computeShaderInit.SetFloat("_MaxZ", uvsValues[3]);
             computeShaderInit.SetFloat("_TerrainRotation", uvsValues[4]);
             computeShaderInit.SetFloat("_TerrainForce", uvsValues[5]);
+            computeShaderInit.SetVector("_HeightUVScale", heightUvScale);
+            computeShaderInit.SetVector("_HeightUVOffset", heightUvOffset);
 
             computeShaderInit.SetBuffer(0, "_GrassOriginPoints", originPoints);
             computeShaderInit.SetBuffer(0, "_ClumpPoints", clumpPoints);
@@ -172,7 +184,20 @@ namespace ProceduralGrass
             renderParams = new RenderParams(proceduralMaterial);
 
             // I dont think so, but this might give problems with rotationOffset in birdviewUv. If you are using it, and it gives problems: Comment the code bellow, and uncomment the one following it.
-            renderParams.worldBounds = GenerateBounds(uvsValues[0], uvsValues[1], uvsValues[2], uvsValues[3], uvsValues[5], 5); // 5 units offset just in case. 
+            renderParams.worldBounds = GenerateBounds(uvsValues[0], uvsValues[1], uvsValues[2], uvsValues[3], uvsValues[5], 5);
+            if (heightTextureBorder > 0 && grassOriginPoints.Count > 0)
+            {
+                var min = grassOriginPoints[0].position;
+                var max = min;
+                foreach (var point in grassOriginPoints)
+                {
+                    min = Vector3.Min(min, point.position);
+                    max = Vector3.Max(max, point.position);
+                }
+                var bounds = new Bounds();
+                bounds.SetMinMax(min - Vector3.one, max + Vector3.one);
+                renderParams.worldBounds = bounds;
+            }
                                                                                                                                 //renderParams.worldBounds = transform.parent.gameObject.GetComponent<MeshRenderer>().bounds;
 
             //Calculating Color Buffers based on Gradient
@@ -241,6 +266,8 @@ namespace ProceduralGrass
             grassOriginPoints.Clear();
             terrainDecorationSO = transform.parent.GetComponent<TerrainTileDecorated>().GetTerrainDecorationSO(this);
             uvsValues = birdViewUVCalculator.GetBirdViewUVs();
+            heightmapTexture = birdViewUVCalculator.GetTexture();
+            ConfigureHeightSampling(heightmapTexture);
             spacingAtMaxDensity = terrainDecorationSO.spacingAtMaxDensity;
             float jitterAmount = terrainDecorationSO.jitterAmount; // Use the local variable for jitter
 
@@ -268,6 +295,13 @@ namespace ProceduralGrass
                                 // Apply jitter
                                 float xOffset = UnityEngine.Random.Range(-spacingAtMaxDensity * 0.5f * jitterAmount, spacingAtMaxDensity * 0.5f * jitterAmount);
                                 float zOffset = UnityEngine.Random.Range(-spacingAtMaxDensity * 0.5f * jitterAmount, spacingAtMaxDensity * 0.5f * jitterAmount);
+                                if (checkMaskAfterJitter)
+                                {
+                                    float u = (x + xOffset - uvsValues[0]) / (uvsValues[2] - uvsValues[0]);
+                                    float v = (z + zOffset - uvsValues[1]) / (uvsValues[3] - uvsValues[1]);
+                                    if (grayscaleTexture.GetPixelBilinear(u, v).r < 0.99f)
+                                        continue;
+                                }
                                 AddPoint(birdViewUVCalculator, x + xOffset, z + zOffset, new float[] { 1, ratio.grayscale });
                             }
                         }
@@ -277,12 +311,37 @@ namespace ProceduralGrass
             if (grassOriginPoints.Count >= 0) enabled = true;
             Refresh();
         }
+        private void ConfigureHeightSampling(Texture2D texture)
+        {
+            if (heightTextureBorder <= 0 || texture == null)
+            {
+                heightUvScale = Vector2.one;
+                heightUvOffset = Vector2.zero;
+                return;
+            }
+
+            heightUvOffset = new Vector2((float)heightTextureBorder / texture.width,
+                (float)heightTextureBorder / texture.height);
+            heightUvScale = Vector2.one - 2f * heightUvOffset;
+        }
+
+        private float SampleGrassHeight(BirdViewUVCalculator calculator, float x, float z)
+        {
+            if (heightTextureBorder <= 0 || heightmapTexture == null)
+                return calculator.GetHeightAtPosition(x, z);
+
+            float u = Mathf.InverseLerp(uvsValues[0], uvsValues[2], x);
+            float v = Mathf.InverseLerp(uvsValues[1], uvsValues[3], z);
+            return heightmapTexture.GetPixelBilinear(u * heightUvScale.x + heightUvOffset.x,
+                v * heightUvScale.y + heightUvOffset.y).r * uvsValues[5];
+        }
+
         public override void AddPoint(BirdViewUVCalculator birdViewUVCalculator, float x, float z, float[] arguments)
         {
             if (!birdViewUVCalculator.IsXZInsideSquare(x, z)) return;
             GrassOriginPoint grassStruct = new GrassOriginPoint
             {
-                position = new Vector3(x, birdViewUVCalculator.GetHeightAtPosition(x, z), z),
+                position = new Vector3(x, SampleGrassHeight(birdViewUVCalculator, x, z), z),
                 clumpSecondaryID = (uint)arguments[0],
                 clumpBaseToSecondaryRatio = arguments[1]
             };

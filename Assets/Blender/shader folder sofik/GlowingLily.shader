@@ -72,13 +72,17 @@ Shader "Custom/GlowingLily"
                 float4 positionCS : SV_POSITION;
                 float2 uv         : TEXCOORD0;
                 float3 normalWS   : TEXCOORD1;
-                float  phase      : TEXCOORD2;
+                nointerpolation half glowPulse : TEXCOORD2;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+                UNITY_VERTEX_OUTPUT_STEREO
             };
 
             Varyings vert(Attributes IN)
             {
                 Varyings OUT;
                 UNITY_SETUP_INSTANCE_ID(IN);
+                UNITY_TRANSFER_INSTANCE_ID(IN, OUT);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(OUT);
 
                 float3 posWS    = TransformObjectToWorld(IN.positionOS.xyz);
                 float3 originWS = TransformObjectToWorld(float3(0, 0, 0)); // this lily's root
@@ -104,12 +108,15 @@ Shader "Custom/GlowingLily"
                 OUT.positionCS = TransformWorldToHClip(posWS);
                 OUT.normalWS   = TransformObjectToWorldNormal(IN.normalOS);
                 OUT.uv         = TRANSFORM_TEX(IN.uv, _BaseMap);
-                OUT.phase      = originWS.x * 1.7 + originWS.z * 2.3;  // per-lily glow offset
+                float phase = originWS.x * 1.7 + originWS.z * 2.3;
+                OUT.glowPulse = 1.0 + sin(_Time.y * _GlowPulseSpeed + phase) * _GlowPulseAmount;
                 return OUT;
             }
 
             half4 frag(Varyings IN, FRONT_FACE_TYPE facing : FRONT_FACE_SEMANTIC) : SV_Target
             {
+                UNITY_SETUP_INSTANCE_ID(IN);
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(IN);
                 half4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv) * _Tint;
 
                 // two-sided lighting: flip normal on back faces
@@ -119,9 +126,8 @@ Shader "Custom/GlowingLily"
                 half diff = saturate(dot(n, l.direction) * 0.5 + 0.5);   // soft wrap lighting
                 half3 lit = albedo.rgb * (l.color * diff + SampleSH(n));
 
-                half pulse = 1.0 + sin(_Time.y * _GlowPulseSpeed + IN.phase) * _GlowPulseAmount;
                 half3 emis = SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, IN.uv).rgb
-                           * _EmissionColor.rgb * _EmissionIntensity * pulse;
+                           * _EmissionColor.rgb * _EmissionIntensity * IN.glowPulse;
 
                 return half4(lit + emis, 1);
             }

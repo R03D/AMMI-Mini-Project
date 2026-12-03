@@ -54,6 +54,8 @@ float _MinX;
 float _MinZ;
 float _MaxX;
 float _MaxZ;
+float2 _HeightUVScale;
+float2 _HeightUVOffset;
 
 float2 RotateUV(float2 uv, float angleDegrees) {
     float angleRadians = radians(angleDegrees);
@@ -68,7 +70,9 @@ float3 GetHeightAtWorldPosition(float2 WPosXZ){
     float2 maxWorldPos = float2(_MaxX, _MaxZ);
     float2 birdViewUV = (WPosXZ - minWorldPos) / (maxWorldPos - minWorldPos);
     birdViewUV = RotateUV(birdViewUV, _TerrainRotation);
-    birdViewUV = saturate(birdViewUV);
+    // Generated tiles include terrain samples beyond the tile edge.
+    // Legacy, unpadded textures keep using the full UV range.
+    birdViewUV = saturate(birdViewUV * _HeightUVScale + _HeightUVOffset);
     float height = _HeightMap.SampleLevel(sampler_HeightMap, birdViewUV, 0).x;
     return float3(WPosXZ.x, height * _TerrainForce, WPosXZ.y);
 }

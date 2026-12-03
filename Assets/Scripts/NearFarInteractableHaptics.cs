@@ -1,5 +1,7 @@
 using Oculus.Haptics;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 public class NearFarInteractableHaptics : MonoBehaviour
@@ -8,63 +10,42 @@ public class NearFarInteractableHaptics : MonoBehaviour
     [SerializeField] private HapticSource haptics;
     [SerializeField] private float touchDistance = 0.18f;
 
-    private bool isPlaying;
-
-    void Update()
+    private void OnEnable()
     {
-        bool shouldPlay = false;
-
         if (interactor != null)
-        {
-            foreach (var target in interactor.interactablesHovered)
-            {
-                Component item = target as Component;
-                if (item == null)
-                    continue;
-
-                bool isFlower =
-                    item.GetComponentInParent<PlantableFlower>() != null;
-                bool isWateringCan =
-                    item.GetComponentInParent<WateringCan>() != null;
-
-                if (!isFlower && !isWateringCan)
-                    continue;
-
-                foreach (Collider hitbox in item.GetComponentsInChildren<Collider>())
-                {
-                    if (hitbox == null || !hitbox.enabled)
-                        continue;
-
-                    Vector3 closestPoint = hitbox.ClosestPoint(interactor.transform.position);
-                    if (Vector3.Distance(closestPoint, interactor.transform.position)
-                        <= touchDistance)
-                    {
-                        shouldPlay = true;
-                        break;
-                    }
-                }
-
-                if (shouldPlay)
-                    break;
-            }
-        }
-
-        if (haptics != null && shouldPlay != isPlaying)
-        {
-            if (shouldPlay)
-                haptics.Play();
-            else
-                haptics.Stop();
-
-            isPlaying = shouldPlay;
-        }
+            interactor.selectEntered.AddListener(OnGrabbed);
     }
 
-    void OnDisable()
+    private void OnDisable()
     {
+        if (interactor != null)
+            interactor.selectEntered.RemoveListener(OnGrabbed);
         if (haptics != null)
             haptics.Stop();
+    }
 
-        isPlaying = false;
+    private void OnGrabbed(SelectEnterEventArgs args)
+    {
+        if (haptics == null || args.interactableObject is not XRGrabInteractable grabbed)
+            return;
+
+        // The interactor's selection region can update after selectEntered, and distant
+        // grabs can be configured to attach near the hand. Check the original contact too.
+        Vector3 controllerPosition = interactor.transform.position;
+        float contactDistanceSquared = touchDistance * touchDistance;
+        foreach (var hitbox in grabbed.colliders)
+        {
+            if (hitbox == null || !hitbox.enabled || !hitbox.gameObject.activeInHierarchy)
+                continue;
+
+            Vector3 closest = hitbox is MeshCollider mesh && !mesh.convex
+                ? hitbox.bounds.ClosestPoint(controllerPosition)
+                : hitbox.ClosestPoint(controllerPosition);
+            if ((closest - controllerPosition).sqrMagnitude <= contactDistanceSquared)
+                return;
+        }
+
+        haptics.loop = false;
+        haptics.Play();
     }
 }

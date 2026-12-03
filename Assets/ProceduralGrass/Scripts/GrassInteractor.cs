@@ -1,7 +1,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 
 namespace ProceduralGrass
@@ -26,13 +28,16 @@ namespace ProceduralGrass
         }
     }
 
+#if UNITY_EDITOR
     [InitializeOnLoad]
+#endif
     public class GrassInteractorManager
     {
         private static Dictionary<int, GrassInteractorPoint> interactors;
         private static GraphicsBuffer interactorsBuffer;
         private static int maxInteractors = 100;
 
+#if UNITY_EDITOR
         static GrassInteractorManager()
         {
             EditorApplication.playModeStateChanged += PlayModeStateChanged;
@@ -50,6 +55,14 @@ namespace ProceduralGrass
         {
             ReleaseBuffer();
         }
+#else
+        [RuntimeInitializeOnLoadMethod]
+        private static void RegisterShutdown()
+        {
+            Application.quitting += ReleaseBuffer;
+        }
+#endif
+
         private static void ReleaseBuffer()
         {
             interactorsBuffer?.Dispose();

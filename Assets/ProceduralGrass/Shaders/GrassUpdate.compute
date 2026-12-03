@@ -46,7 +46,6 @@ RWStructuredBuffer<WindValues> _WindValues;
 RWStructuredBuffer<IndirectDrawIndexedArgs> _IndirectDrawIndexedArgs;
 
     
-uint originalIndex = 0;
 
 uint grassOriginPointCount;
 uint grassBladesPerPoint;
@@ -129,57 +128,40 @@ float LerpAngle(float angle1, float angle2, float t)
 [numthreads(128,1,1)]
 void Main (uint id : SV_DispatchThreadID)
 {
-    if (id >= grassOriginPointCount) // No more grass to process
-    {
+    if (id >= grassOriginPointCount)
         return;
-    }
 
-    GrassOriginPoint originPoint = _GrassOriginPoints[id.x];
+    GrassOriginPoint originPoint = _GrassOriginPoints[id];
     float3 originPosition = originPoint.position;
-
+    float3 fromCamera = cameraPosition - originPosition;
+    float distanceSquared = dot(fromCamera, fromCamera);
+    if (distanceCullingNone < 0 || distanceSquared > distanceCullingNone * distanceCullingNone)
+        return;
+    if ((distanceCulling < 0 || distanceSquared > distanceCulling * distanceCulling) && id % distanceCullingNumber != 0)
+        return;
     if (!IsInFrustum(originPosition, _CameraProjectionMatrix, _CameraToWorldMatrix, frustumTolerance))
-    {
         return;
+
+    // Every blade at this point samples the same wind.
+    WindValues wind = _WindValues[0];
+    bool hasWind = dot(wind.windDirectionSpeed, wind.windDirectionSpeed) > 0;
+    float windStrength = 0;
+    float windAngle = 0;
+    if (hasWind)
+    {
+        windStrength = GetWindAt(originPosition.x, originPosition.z, wind.windDirectionSpeed,
+            wind.windTextureScale, wind.windIntensity, wind.windContrast, wind.minWindStrength, wind.maxWindStrength);
+        windAngle = degrees(atan2(-wind.windDirectionSpeed.y, wind.windDirectionSpeed.x));
     }
 
-    float distance = length(cameraPosition - originPosition);
-    if (distance > distanceCullingNone) // Too far
+    uint instanceIndex;
+    InterlockedAdd(_IndirectDrawIndexedArgs[0].instanceCount, 1, instanceIndex);
+    for (uint i = 0; i < grassBladesPerPoint; i++)
     {
-        return;
-    }
-    if (distance > distanceCulling && id.x % distanceCullingNumber != 0){
-        return;
-    }
-    // Blade Instance is Rendered
-    InterlockedAdd(_IndirectDrawIndexedArgs[0].instanceCount, 1, originalIndex);
-    for(uint i = 0; i < grassBladesPerPoint; i++){
-        _GrassBladesValid[originalIndex*grassBladesPerPoint+i] = _GrassBlades[id.x*grassBladesPerPoint + i];
-        _GrassBladesValid[originalIndex*grassBladesPerPoint+i].windStrength = 0;
-        if(length(_WindValues[0].windDirectionSpeed)>0){ // Wont execute in edit mode
-            float2 windDirectionSpeed = _WindValues[0].windDirectionSpeed;
-            float windTextureScale = _WindValues[0].windTextureScale;
-            float windIntensity = _WindValues[0].windIntensity;
-            float windContrast = _WindValues[0].windContrast;
-            float minWindStrength = _WindValues[0].minWindStrength;
-            float maxWindStrength = _WindValues[0].maxWindStrength;
-
-            float windStrength = GetWindAt(
-                originPosition.x,
-                originPosition.z,
-                windDirectionSpeed,
-                windTextureScale,
-                windIntensity,
-                windContrast,
-                minWindStrength,
-                maxWindStrength
-            );
-            _GrassBladesValid[originalIndex * grassBladesPerPoint + i].windStrength = windStrength;
-            float baseRotation = _GrassBladesValid[originalIndex*grassBladesPerPoint+i].rotationAngle;
-            float2 windDirectionSpeedNormalized = normalize(windDirectionSpeed);
-            float windAngleRadians = atan2(-windDirectionSpeedNormalized.y, windDirectionSpeedNormalized.x);
-            float windAngle = degrees(windAngleRadians);
-            float currentRotation = LerpAngle(baseRotation,windAngle, windStrength);
-            _GrassBladesValid[originalIndex*grassBladesPerPoint+i].rotationAngleCurrent = currentRotation;
-        }
+        GrassBlade blade = _GrassBlades[id * grassBladesPerPoint + i];
+        blade.windStrength = windStrength;
+        if (hasWind)
+            blade.rotationAngleCurrent = LerpAngle(blade.rotationAngle, windAngle, windStrength);
+        _GrassBladesValid[instanceIndex * grassBladesPerPoint + i] = blade;
     }
 }

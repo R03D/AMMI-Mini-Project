@@ -1,4 +1,6 @@
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 
 namespace TerrainTesselationTools
@@ -77,9 +79,11 @@ namespace TerrainTesselationTools
             mesh.RecalculateNormals();
             mesh.RecalculateTangents();
 
+#if UNITY_EDITOR
             AssetDatabase.CreateAsset(mesh, savePath +".asset");
             AssetDatabase.SaveAssets();
             Debug.Log("Mesh saved at: " + savePath);
+#endif
         }
     }
 }

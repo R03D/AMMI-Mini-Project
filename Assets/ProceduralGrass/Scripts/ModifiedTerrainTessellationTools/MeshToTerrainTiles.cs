@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 
 namespace TerrainTesselationTools
@@ -20,6 +22,7 @@ namespace TerrainTesselationTools
         private List<Vector3[]> splitTriangles = new List<Vector3[]>();
         private Texture2D heightmapTexture;
 
+#if UNITY_EDITOR
         public void GenerateTerrainTiles()
         {
             TerrainGridTiler terrainGridTiler = GetComponent<TerrainGridTiler>();
@@ -144,6 +147,7 @@ namespace TerrainTesselationTools
             AssetDatabase.CreateAsset(tilesMesh, folderPath + "/" + gameObject.name + ".asset");
             AssetDatabase.SaveAssets();
         }
+#endif
         public Mesh MergeMeshes(List<Mesh> meshes)
         {
             CombineInstance[] combineInstances = new CombineInstance[meshes.Count];
@@ -624,6 +628,7 @@ namespace TerrainTesselationTools
             newTriangles.Add(vertexIndex2);
             newTriangles.Add(vertexIndex3);
         }
+#if UNITY_EDITOR
         private Texture2D SliceTexture(Texture2D texture, int x, int y, int numTilesY, int numTilesX, string folderPath, string extraName)
         {
 
@@ -708,6 +713,7 @@ namespace TerrainTesselationTools
             return loadedTexture;
         }
 
+#endif
     }
     [Serializable]
     public class TextureInfo

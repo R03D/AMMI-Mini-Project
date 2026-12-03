@@ -1,7 +1,9 @@
 using ProceduralGrass;
 using System;
 using System.Collections.Generic;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 namespace TerrainTesselationTools
 {
@@ -99,7 +101,9 @@ namespace TerrainTesselationTools
         public void GeneratePoints(BirdViewUVCalculator birdViewUVCalculator)
         {
             terrainDecorationRenderer.GeneratePoints(birdViewUVCalculator, terrainDecorationsMask, terrainDecorationsExtraData);
+#if UNITY_EDITOR
             EditorUtility.SetDirty(terrainDecorationRenderer);
+#endif
         }
         public void SetTerrainDecorationMask(Texture2D mask)
         {
