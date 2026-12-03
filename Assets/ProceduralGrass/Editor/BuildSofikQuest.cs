@@ -18,8 +18,8 @@ static class BuildSofikQuest
     const string TrunkMeshesPath = "Assets/Scenes/Sofik/Sofik Tree Trunk Colliders.asset";
     const string DemoGrassPath = "Assets/ProceduralGrass/Demos/DemoAssets/GrassSOs/StylizedGrassExamples/2_Stylized/StylizedGrassGreen.asset";
     const string PendingKey = "SofikQuest.PendingBuild";
-    const string Archive = @"C:\Users\Lukas\Documents\Codex\2026-12-03\he\outputs\Sofik-Quest3S.apk";
-    const string Staging = @"C:\Users\Lukas\Documents\Codex\2026-12-03\he\work\Sofik-Quest3S-test.apk";
+    const string Archive = @"C:\Users\Lukas\Documents\Codex\2026-12-03\he\outputs\Sofik-Quest3S-Haptics.apk";
+    const string Staging = @"C:\Users\Lukas\Documents\Codex\2026-12-03\he\work\Sofik-Quest3S-Haptics-staging.apk";
 
     [MenuItem("Tools/Sofik/Prepare Trees, Bake and Build Quest APK")]
     static void Prepare()

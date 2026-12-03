@@ -353,7 +353,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b7365b139f7aec43b23d26b7a48b5a6, type: 3}
   m_Name: MetaQuestTouchPlusControllerProfile Android
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.Features.Interactions.MetaQuestTouchPlusControllerProfile
-  m_enabled: 0
+  m_enabled: 1
   nameUi: Meta Quest Touch Plus Controller Profile
   version: 0.0.1
   featureIdInternal: com.unity.openxr.feature.input.metaquestplus
@@ -741,7 +741,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4b862ee14fb479fbfe5fffe655d3ed3, type: 3}
   m_Name: MetaQuestTouchProControllerProfile Android
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.Features.Interactions.MetaQuestTouchProControllerProfile
-  m_enabled: 0
+  m_enabled: 1
   nameUi: Meta Quest Touch Pro Controller Profile
   version: 0.0.1
   featureIdInternal: com.unity.openxr.feature.input.metaquestpro
@@ -1697,7 +1697,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f647cc0545697264a9878224faada6d5, type: 3}
   m_Name: MetaQuestFeature Android
   m_EditorClassIdentifier: Unity.XR.OpenXR.Features.MetaQuestSupport::UnityEngine.XR.OpenXR.Features.MetaQuestSupport.MetaQuestFeature
-  m_enabled: 0
+  m_enabled: 1
   nameUi: Meta Quest Support
   version: 1.0.0
   featureIdInternal: com.unity.openxr.feature.metaquest
@@ -1710,7 +1710,7 @@ MonoBehaviour:
   targetDevices:
   - visibleName: Quest
     manifestName: quest
-    enabled: 1
+    enabled: 0
   - visibleName: Quest 2
     manifestName: quest2
     enabled: 1
@@ -1747,7 +1747,9 @@ MonoBehaviour:
   m_Name: Standalone
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.OpenXRSettings
   features:
+  - {fileID: -962132006566464184}
   - {fileID: 3163357186860829665}
+  - {fileID: -8255696525082960790}
   - {fileID: 8660917536392089973}
   - {fileID: -4999142673017741115}
   - {fileID: -3328419283186097506}
@@ -1762,29 +1764,27 @@ MonoBehaviour:
   - {fileID: 877013233545025282}
   - {fileID: -8699365978379687733}
   - {fileID: -4044512190857136822}
+  - {fileID: 8441576522342133492}
   - {fileID: -8486039355998890456}
   - {fileID: 8058161300045157417}
   - {fileID: 2348952277311928907}
+  - {fileID: -2144240588195589347}
   - {fileID: -2169227999127033479}
   - {fileID: -3972098642692787614}
   - {fileID: -8683297488816847992}
   - {fileID: -3560092751462967252}
   - {fileID: -1609928531375146818}
+  - {fileID: 7429921570633572453}
   - {fileID: 7809174762213550954}
   - {fileID: 62601396644543722}
   - {fileID: -50194177575576105}
   - {fileID: -1514117188951037134}
   - {fileID: 5071105577215048398}
-  - {fileID: 8441576522342133492}
-  - {fileID: -962132006566464184}
-  - {fileID: -8255696525082960790}
   - {fileID: -5016259455577393501}
-  - {fileID: -5005222183391123804}
-  - {fileID: -7928771063958327746}
   - {fileID: 4011079684256502460}
   - {fileID: 5654087831529679255}
-  - {fileID: 7429921570633572453}
-  - {fileID: -2144240588195589347}
+  - {fileID: -7928771063958327746}
+  - {fileID: -5005222183391123804}
   customLoaderName: 
   m_renderMode: 0
   m_latencyOptimization: 0
@@ -2055,7 +2055,7 @@ MonoBehaviour:
     m_List: 00000000
   m_depthSubmissionMode: 0
   m_spacewarpMotionVectorTextureFormat: 0
-  m_optimizeBufferDiscards: 0
+  m_optimizeBufferDiscards: 1
   m_symmetricProjection: 1
   m_optimizeMultiviewRenderRegions: 1
   m_multiviewRenderRegionsOptimizationMode: 1

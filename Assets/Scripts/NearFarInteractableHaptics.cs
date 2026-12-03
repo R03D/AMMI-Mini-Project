@@ -1,51 +1,63 @@
 using Oculus.Haptics;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Feedback;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using UnityEngine.XR.Interaction.Toolkit.Interactors.Visuals;
 
 public class NearFarInteractableHaptics : MonoBehaviour
 {
     [SerializeField] private NearFarInteractor interactor;
     [SerializeField] private HapticSource haptics;
-    [SerializeField] private float touchDistance = 0.18f;
+    [SerializeField] private TouchHapticDetector touchDetector;
 
     private void OnEnable()
     {
-        if (interactor != null)
-            interactor.selectEntered.AddListener(OnGrabbed);
+        if (interactor == null)
+            return;
+
+        // This interactor uses the touch loop and far pulse instead of the prefab's hover and grab impulses.
+        if (interactor.TryGetComponent<SimpleHapticFeedback>(out var defaultFeedback))
+            defaultFeedback.enabled = false;
+
+        interactor.selectEntered.AddListener(OnGrabbed);
+        interactor.selectExited.AddListener(OnReleased);
     }
 
     private void OnDisable()
     {
         if (interactor != null)
+        {
             interactor.selectEntered.RemoveListener(OnGrabbed);
+            interactor.selectExited.RemoveListener(OnReleased);
+        }
         if (haptics != null)
             haptics.Stop();
     }
 
     private void OnGrabbed(SelectEnterEventArgs args)
     {
-        if (haptics == null || args.interactableObject is not XRGrabInteractable grabbed)
+        if (args.interactableObject is not XRGrabInteractable grabbed)
             return;
 
-        // The interactor's selection region can update after selectEntered, and distant
-        // grabs can be configured to attach near the hand. Check the original contact too.
-        Vector3 controllerPosition = interactor.transform.position;
-        float contactDistanceSquared = touchDistance * touchDistance;
-        foreach (var hitbox in grabbed.colliders)
+        // The Toolkit evaluates the far cast only when there is no near target.
+        // Its selection region follows the attach offset, which can change during a far grab.
+        bool fromFar = interactor.TryGetCurveEndPoint(out _) == EndPointType.ValidCastHit &&
+            (touchDetector == null || !touchDetector.IsTouching(grabbed));
+        if (touchDetector != null)
+            touchDetector.BeginGrab(grabbed);
+
+        if (fromFar && haptics != null && haptics.isActiveAndEnabled)
         {
-            if (hitbox == null || !hitbox.enabled || !hitbox.gameObject.activeInHierarchy)
-                continue;
-
-            Vector3 closest = hitbox is MeshCollider mesh && !mesh.convex
-                ? hitbox.bounds.ClosestPoint(controllerPosition)
-                : hitbox.ClosestPoint(controllerPosition);
-            if ((closest - controllerPosition).sqrMagnitude <= contactDistanceSquared)
-                return;
+            haptics.loop = false;
+            haptics.Play();
         }
+    }
 
-        haptics.loop = false;
-        haptics.Play();
+    private void OnReleased(SelectExitEventArgs args)
+    {
+        if (touchDetector != null && args.interactableObject is XRGrabInteractable released)
+            touchDetector.EndGrab(released);
     }
 }

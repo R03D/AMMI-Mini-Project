@@ -3,102 +3,185 @@ using Oculus.Haptics;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 public class TouchHapticDetector : MonoBehaviour
 {
     [SerializeField] private HapticSource touchHaptics;
+    [SerializeField] private HapticSource interactableHaptics;
+    [SerializeField] private NearFarInteractor interactor;
 
-    private readonly List<Collider> contacts = new();
+    private readonly List<(Collider Collider, XRGrabInteractable Target)> contacts = new();
+    private readonly List<XRGrabInteractable> releasedGrabs = new();
     private Transform rigRoot;
-    private Collider sensor;
-    private bool isPlaying;
+    private SphereCollider sensor;
+    private HapticSource playingHaptics;
 
     private void Awake()
     {
         var origin = GetComponentInParent<XROrigin>();
         rigRoot = origin != null ? origin.transform : transform.root;
-        sensor = GetComponent<Collider>();
+        sensor = GetComponent<SphereCollider>();
     }
 
-    private void OnTriggerEnter(Collider other)
+    private void OnTriggerEnter(Collider other) => TrackContact(other);
+
+    private void OnTriggerStay(Collider other) => TrackContact(other);
+
+    private void TrackContact(Collider other)
     {
-        if (!isActiveAndEnabled || sensor == null || touchHaptics == null ||
-            other.transform.IsChildOf(rigRoot))
+        if (!SensorIsActive() || other.transform.IsChildOf(rigRoot))
             return;
 
-        // Skip gameplay volumes and grab/cast proxies that surround a physical collider.
-        if (other.isTrigger && (other.GetComponent<FlowerSoundTrigger>() == null ||
-            other.GetComponentInParent<XRGrabInteractable>() != null))
+        foreach (var contact in contacts)
+            if (contact.Collider == other)
+                return;
+
+        if (!Overlaps(other))
             return;
 
-        if (!contacts.Contains(other))
-            contacts.Add(other);
-
-        SetPlaying(true);
+        contacts.Add((other, GetGrabInteractable(other)));
+        RefreshPlayback();
     }
 
-    private void OnTriggerStay(Collider other)
+    private XRGrabInteractable GetGrabInteractable(Collider collider)
     {
-        if (contacts.Contains(other) || sensor == null || !sensor.enabled)
-            return;
+        var manager = interactor.interactionManager;
+        if (manager != null && manager.TryGetInteractableForCollider(collider, out var interactable) &&
+            interactable is XRGrabInteractable target && target.colliders.Contains(collider))
+            return target;
 
-        if (Physics.ComputePenetration(sensor, sensor.transform.position, sensor.transform.rotation,
-                other, other.transform.position, other.transform.rotation, out _, out _))
-            OnTriggerEnter(other);
+        return collider.GetComponentInParent<XRGrabInteractable>();
     }
 
     private void OnTriggerExit(Collider other)
     {
-        if (contacts.Remove(other) && contacts.Count == 0)
-            SetPlaying(false);
+        for (int i = contacts.Count - 1; i >= 0; --i)
+        {
+            if (contacts[i].Collider != other)
+                continue;
+
+            contacts.RemoveAt(i);
+            RefreshPlayback();
+            return;
+        }
     }
 
     private void FixedUpdate()
     {
-        if (contacts.Count == 0)
-            return;
-
-        // Unity may omit OnTriggerExit when a collider is disabled or destroyed.
-        for (int i = contacts.Count - 1; i >= 0; i--)
+        if (!SensorIsActive())
         {
-            var other = contacts[i];
-            if (other == null || !other.enabled || !other.gameObject.activeInHierarchy ||
-                !sensor.enabled || !Physics.ComputePenetration(
-                    sensor, sensor.transform.position, sensor.transform.rotation,
-                    other, other.transform.position, other.transform.rotation, out _, out _))
+            contacts.Clear();
+            releasedGrabs.Clear();
+            SetPlaying(null);
+            return;
+        }
+
+        // Exit callbacks can be skipped when a collider is disabled or destroyed.
+        for (int i = contacts.Count - 1; i >= 0; --i)
+        {
+            var contact = contacts[i];
+            if (!Overlaps(contact.Collider))
                 contacts.RemoveAt(i);
         }
 
-        if (contacts.Count == 0)
-            SetPlaying(false);
+        for (int i = releasedGrabs.Count - 1; i >= 0; --i)
+            if (!IsTouching(releasedGrabs[i]))
+                releasedGrabs.RemoveAt(i);
+
+        RefreshPlayback();
+    }
+
+    internal bool IsTouching(XRGrabInteractable target)
+    {
+        if (target == null || !SensorIsActive())
+            return false;
+
+        foreach (var collider in target.colliders)
+            if (Overlaps(collider))
+                return true;
+
+        foreach (var contact in contacts)
+            if (contact.Target == target && Overlaps(contact.Collider))
+                return true;
+
+        return false;
+    }
+
+    internal void BeginGrab(XRGrabInteractable target)
+    {
+        releasedGrabs.Remove(target);
+        RefreshPlayback();
+    }
+
+    internal void EndGrab(XRGrabInteractable target)
+    {
+        // A dropped object can remain inside the sensor for several physics steps.
+        if (IsTouching(target))
+            releasedGrabs.Add(target);
+        else
+            contacts.RemoveAll(contact => contact.Target == target);
+        RefreshPlayback();
+    }
+
+    private bool SensorIsActive() => isActiveAndEnabled && sensor != null && sensor.enabled &&
+        interactor != null && interactor.isActiveAndEnabled;
+
+    private bool Overlaps(Collider other) => other != null && other.enabled && other.gameObject.activeInHierarchy &&
+        Physics.ComputePenetration(sensor, sensor.transform.position, sensor.transform.rotation,
+            other, other.transform.position, other.transform.rotation, out _, out _);
+
+    private void RefreshPlayback()
+    {
+        HapticSource nextHaptics = null;
+        foreach (var contact in contacts)
+        {
+            if (contact.Target == null)
+            {
+                nextHaptics = touchHaptics;
+                continue;
+            }
+
+            if (!releasedGrabs.Contains(contact.Target))
+            {
+                nextHaptics = interactableHaptics;
+                break;
+            }
+        }
+        SetPlaying(nextHaptics);
     }
 
     private void OnApplicationPause(bool paused)
     {
         if (paused)
-            ClearContacts();
+        {
+            contacts.Clear();
+            SetPlaying(null);
+        }
     }
 
-    private void OnDisable() => ClearContacts();
-
-    private void ClearContacts()
+    private void OnDisable()
     {
         contacts.Clear();
-        SetPlaying(false);
+        releasedGrabs.Clear();
+        SetPlaying(null);
     }
 
-    private void SetPlaying(bool playing)
+    private void SetPlaying(HapticSource nextHaptics)
     {
-        if (isPlaying == playing || touchHaptics == null)
+        if (nextHaptics != null && !nextHaptics.isActiveAndEnabled)
+            nextHaptics = null;
+        if (playingHaptics == nextHaptics)
             return;
 
-        isPlaying = playing;
-        if (playing)
+        if (playingHaptics != null)
+            playingHaptics.Stop();
+
+        playingHaptics = nextHaptics;
+        if (playingHaptics != null)
         {
-            touchHaptics.loop = true;
-            touchHaptics.Play();
+            playingHaptics.loop = true;
+            playingHaptics.Play();
         }
-        else
-            touchHaptics.Stop();
     }
 }
